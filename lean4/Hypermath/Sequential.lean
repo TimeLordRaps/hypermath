@@ -203,7 +203,10 @@ def programLength : CompositionMap programSequencing naturalSequencing where
   toFun := List.length
   respects := fun h => congrArg List.length h
   preserves_unit := rfl
-  preserves_operation := List.length_append
+  preserves_operation := by
+    intro x y
+    show List.length (x ++ y) = List.length x + List.length y
+    exact List.length_append
 
 theorem program_length_preserves_composition (first second : Program) :
     programLength.toFun (first ++ second) =

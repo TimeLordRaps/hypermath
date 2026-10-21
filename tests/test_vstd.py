@@ -361,7 +361,7 @@ def test_machine_paths_rejected_before_publication(report):
 def test_json_escaped_relative_windows_trace_preserves_evidence_bytes(report, tmp_path):
     report["checks"]["lean_build"]["output"] = (
         "trace: .> LEAN_PATH=.\\.lake\\build\\lib PATH "
-        "<home>\\.elan\\toolchains\\leanprover--lean4---v4.14.0\\bin\\lean.exe "
+        "<home>\\.elan\\toolchains\\leanprover--lean4---v4.35.0\\bin\\lean.exe "
         ".\\Hypermath\\L0Ground.lean\n"
     )
     receipt_path = write_verification_receipt(report, tmp_path / "bundle")
@@ -394,7 +394,7 @@ def test_escaped_relative_separators_in_plain_text_are_not_unc_paths():
 def test_redacted_linux_trace_preserves_evidence_bytes(report, tmp_path):
     report["checks"]["lean_build"]["output"] = (
         "trace: LD_LIBRARY_PATH=<python>/lib "
-        "<runtime>/toolchains/leanprover--lean4---v4.14.0/bin/lean "
+        "<runtime>/toolchains/leanprover--lean4---v4.35.0/bin/lean "
         "./Hypermath/L0Ground.lean -o ./.lake/build/lib/Hypermath/L0Ground.olean\n"
     )
     receipt_path = write_verification_receipt(report, tmp_path / "bundle")

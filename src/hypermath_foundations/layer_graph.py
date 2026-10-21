@@ -21,7 +21,7 @@ _MAX_EVIDENCE_BYTES = 2 * 1024 * 1024
 _MAX_NODES = 64
 _MAX_EDGES = 64
 _TRUST_ROOTS = (
-    "Lean 4.14.0 compiler and runtime executing the bound finite surface definitions",
+    "Lean 4.35.0 compiler and runtime executing the bound finite surface definitions",
     "Hypermath host serialization and graph adapter at the bound source inventory",
     "Source-derived ground calculus; model soundness is conditional on its stated rules",
     "verifier-standard==1.4.0 evidence dispatch and graph assurance ledger",

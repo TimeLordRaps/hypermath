@@ -156,7 +156,7 @@ def checkout(tmp_path, monkeypatch):
     files = {
         "L0_ground.hm": "ground", "L1_relations.hm": "relations",
         "L2_operations.hm": "operations", "L3_ordinatics.hm": "ordinal",
-        "lean4/lean-toolchain": "leanprover/lean4:v4.14.0",
+        "lean4/lean-toolchain": "leanprover/lean4:v4.35.0",
         "lean4/lakefile.toml": 'name = "Hypermath"', "lean4/Hypermath.lean": "import Hypermath",
         "lean4/Audit.lean": (project / "lean4/Audit.lean").read_text(encoding="utf-8"),
         "lean4/Countermodels.lean": (project / "lean4/Countermodels.lean").read_text(encoding="utf-8"),
@@ -236,7 +236,7 @@ def checkout(tmp_path, monkeypatch):
     def run(command, cwd, timeout, redact):
         assert 0 < timeout <= 300
         if command[-1] == "--version":
-            return 0, "Lean (version 4.14.0, commit abc, Release)\n"
+            return 0, "Lean (version 4.35.0, commit abc, Release)\n"
         if command[-1] == "Audit.lean":
             return 0, dependency_output()
         if command[-1] == "Countermodels.lean":
