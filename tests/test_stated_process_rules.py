@@ -164,7 +164,10 @@ def test_the_rubric_categories_the_skips_use_are_ones_that_apply() -> None:
         encoding="utf-8")
     # The dependency skip must be guarded by a check that the path is missing,
     # and the dated-record skip by the list that says which documents are dated.
-    assert "if not sibling.exists():" in body
+    # The dependency may be declared as a sibling path or as a versioned git
+    # package, so the guard is the one that resolves either form.
+    assert "def _ordinatics_checkout()" in body
+    assert "sibling.exists()" in body
     assert "HISTORICAL" in body
 
 

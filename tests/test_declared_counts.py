@@ -3722,7 +3722,15 @@ def _lean_names(root: Path) -> set[str]:
     """
     found: set[str] = set()
     for path in sorted(root.glob("lean4/**/*.lean")):
-        if {".lake", "build"} & set(path.parts):
+        # The exclusion is judged against the path relative to the root being
+        # read. A versioned dependency is materialized under `.lake/packages`,
+        # and the absolute path of that checkout would otherwise exclude all
+        # of it by a directory that is its parent rather than its content.
+        if {".lake", "build"} & set(path.relative_to(root).parts):
+            continue
+        if "packages" in path.relative_to(root).parts:
+            # A versioned dependency is a separate checkout with its own
+            # names, read on its own rather than as this project's.
             continue
         found |= {path.name, path.stem}
         inside: str | None = None
@@ -3910,6 +3918,38 @@ def _imported_documents() -> set[str]:
             if record["disposition"] == "reference_snapshot"}
 
 
+def _ordinatics_checkout() -> tuple[Path, str] | None:
+    """The ordinatics checkout this repository builds against, if one is present.
+
+    The dependency is declared either as a sibling path or as a versioned git
+    package that Lake materializes under `.lake/packages`. Both are read from
+    the lakefile rather than assumed, so a change of dependency form cannot
+    silently move the ground these guards check against.
+
+    The name a document cites the checkout by is returned alongside it. Lake
+    materializes a package under its capitalised library name, while a
+    document cites the repository slug, so the slug is taken from the pinned
+    URL rather than from the directory on disk.
+    """
+    lakefile = (REPO / "lean4" / "lakefile.toml").read_text(encoding="utf-8")
+    dependency = re.search(r'path\s*=\s*"([^"]+)"', lakefile)
+    if dependency:
+        sibling = (REPO / "lean4" / dependency.group(1)).resolve().parent
+        return (sibling, sibling.name) if sibling.exists() else None
+    pinned = re.search(r'git\s*=\s*"https://github\.com/TimeLordRaps/([^"/]+)"', lakefile)
+    assert pinned, (
+        "the lakefile declares neither a dependency path nor a versioned dependency")
+    assert re.search(r'rev\s*=\s*"[0-9a-f]{40}"', lakefile), (
+        "the versioned dependency carries no exact revision")
+    packages = REPO / "lean4" / ".lake" / "packages"
+    if not packages.is_dir():
+        return None
+    for fetched in sorted(packages.iterdir()):
+        if fetched.is_dir():
+            return (fetched, pinned.group(1))
+    return None
+
+
 def _readable_path_tails() -> dict[str, str]:
     """Every tail of every path in the checkouts a document can cite, and which
     checkout carries it.
@@ -3922,25 +3962,26 @@ def _readable_path_tails() -> dict[str, str]:
     then cites `ordinatics/paper/ordinal_arithmetic.md` from it.
     """
     found: dict[str, str] = {}
-    roots = [(REPO, "this checkout")]
-    dependency = re.search(r'path\s*=\s*"([^"]+)"',
-                           (REPO / "lean4" / "lakefile.toml")
-                           .read_text(encoding="utf-8"))
-    assert dependency, "the lakefile no longer declares the dependency's path"
-    sibling = (REPO / "lean4" / dependency.group(1)).resolve().parent
-    if sibling.exists():
-        roots.append((sibling, "the " + sibling.name + " checkout"))
-    for root, label in roots:
+    roots: list[tuple[Path, str, str]] = [(REPO, "this checkout", REPO.name)]
+    dependency = _ordinatics_checkout()
+    if dependency is not None:
+        sibling, slug = dependency
+        roots.append((sibling, "the " + slug + " checkout", slug))
+    for root, label, prefix in roots:
         inner: dict[str, str] = {root.name: label}
         for path in root.rglob("*"):
-            if UNREAD_TREES & set(path.parts):
+            # The exclusion is judged against the path *relative to this root*,
+            # not the absolute path: a versioned dependency is materialized
+            # under `.lake/packages`, and the whole checkout would otherwise
+            # be excluded by a directory that is its parent, not its content.
+            if UNREAD_TREES & set(path.relative_to(root).parts):
                 continue
             parts = path.relative_to(root).parts
             for length in range(1, len(parts) + 1):
                 inner.setdefault("/".join(parts[-length:]), label)
         for tail, carrier in inner.items():
             found.setdefault(tail, carrier)
-            found.setdefault(root.name + "/" + tail, carrier)
+            found.setdefault(prefix + "/" + tail, carrier)
     return found
 
 
@@ -3955,13 +3996,10 @@ def _known_names() -> set[str]:
     in two orders, with one carrying a comment the other needed. A set assembled
     in more than one place is the same error as a count kept by hand.
     """
-    dependency = re.search(
-        r'path\s*=\s*"([^"]+)"',
-        (REPO / "lean4" / "lakefile.toml").read_text(encoding="utf-8"))
-    assert dependency, "the lakefile no longer declares the dependency's path"
-    sibling = (REPO / "lean4" / dependency.group(1)).resolve().parent
-    if not sibling.exists():                      # pragma: no cover
-        pytest.skip(f"OPTIONAL_DEPENDENCY_ABSENT: no ordinatics checkout at {sibling}")
+    dependency = _ordinatics_checkout()
+    if dependency is None:                       # pragma: no cover
+        pytest.skip("OPTIONAL_DEPENDENCY_ABSENT: no ordinatics checkout is available")
+    sibling, _slug = dependency
 
     known = _lean_names(REPO) | _lean_names(sibling)
     known |= set(PROBE_TARGETS) | set(SOURCE_PARAMETERS) | _package_names()
@@ -4298,14 +4336,14 @@ def test_every_name_the_sources_cite_resolves_or_is_classified() -> None:
     """The guard above reads the documents. This reads the other prose.
 
     Every name check in this repository reads `docs/**/*.md` and `README.md`,
-    and `lean4/` carries 3,707 lines of comment prose, most of them inside doc
+    and `lean4/` carries 3,738 lines of comment prose, most of them inside doc
     comments, which are rendered as this project's API documentation and are
     the first thing a reader of the sources meets.
 
     That prose was not unread, and the first draft of this said it was. Five
     guards in `tests/test_discharge_pointers.py` reach into it, each keyed to a
     narrow trigger: a line carrying the word "discharge", which is 40 of the
-    3,707; a name qualified by one of this project's namespace roots; or the
+    3,738; a name qualified by one of this project's namespace roots; or the
     prose inside an admission's own docstring. Between them they reached 55 of
     the names these comments cite. The other 254 were read by nothing, and
     a count of what is covered cannot see what is not --- the same floor that

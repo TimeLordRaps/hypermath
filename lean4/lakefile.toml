@@ -11,11 +11,11 @@ name = "Hypermath"
 # ordinal structure for this family. Hypermath instantiates them; it does not
 # restate them. See Hypermath/L3Ordinatics.lean.
 #
-# Sibling checkout by default. To build against the published repository
-# instead, replace the two lines below with:
-#   git = "https://github.com/TimeLordRaps/ordinatics"
-#   rev = "<commit>"
-#   subDir = "lean4"
+# Pinned to the published repository at an exact revision, so a clean clone
+# builds the same transfinite declarations the reviewed proof was checked
+# against. The subDir is the Lean package inside that repository.
 [[require]]
 name = "Ordinatics"
-path = "../../ordinatics/lean4"
+git = "https://github.com/TimeLordRaps/ordinatics"
+rev = "ef2cd7af7c07520d614ee407bc7982110f66295a"
+subDir = "lean4"
