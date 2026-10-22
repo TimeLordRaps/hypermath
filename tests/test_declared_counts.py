@@ -1486,8 +1486,8 @@ def test_the_nine_prefix_clauses_are_six_conditions_and_one_cycle() -> None:
 
 
 COUNTERMODEL_COSTS = {
-    (): 149,
-    ("propext",): 48,
+    (): 148,
+    ("propext",): 49,
     ("Quot.sound", "propext"): 23,
     ("Classical.choice", "Quot.sound", "propext"): 5,
 }
@@ -3808,7 +3808,7 @@ def test_every_name_the_notes_credit_with_a_result_exists() -> None:
     and all seven stood outside this guard. Sixteen credits reach their verb
     that way now. None of them is missing, so nothing was wrong --- which is
     the whole difficulty, because the floor at the bottom was the only thing
-    said to notice a reader losing reach, and 233 against 140 is not a thing
+    said to notice a reader losing reach, and 237 against 140 is not a thing
     that notices.
     """
     known = _known_names()
@@ -4254,7 +4254,7 @@ def test_every_name_the_notes_cite_resolves_or_is_classified() -> None:
     notes cite, some are Lean's, some are other projects', some are values in a
     table, and some were withdrawn from the sources and are cited *because*
     they are gone. Restricting to credited names was a cheap way to miss those
-    --- and it missed the real ones too. So the vocabulary goes, all 944 cited
+    --- and it missed the real ones too. So the vocabulary goes, all 958 cited
     identifiers are held, and the 47 that do not resolve are classified one by
     one. Five kinds, and each has to be written down before it can exist.
 

@@ -34,7 +34,7 @@ AXIOM_DECLARATIONS = {'Hypermath.Congruent': 'axiom Hypermath.Congruent : Hyperm
  'Hypermath.axBox': 'axiom Hypermath.axBox : ∀ (x : Hypermath.Form), Hypermath.structOrbits (Hypermath.f2f (Hypermath.f2f x)) x',
  'Hypermath.axComposeAssoc': 'axiom Hypermath.axComposeAssoc : ∀ (p q r : Hypermath.DerivationPath), Hypermath.congruentPath (Hypermath.compose p (Hypermath.compose q r)) (Hypermath.compose (Hypermath.compose p q) r)',
  'Hypermath.axComposeIdentity': 'axiom Hypermath.axComposeIdentity : ∀ (p : Hypermath.DerivationPath), And (Hypermath.congruentPath (Hypermath.compose p Hypermath.pathGround) p) (Hypermath.congruentPath (Hypermath.compose Hypermath.pathGround p) p)',
- 'Hypermath.axComposeNonempty': 'axiom Hypermath.axComposeNonempty : Hypermath.Form → Hypermath.Form → Exists fun p => Not (Hypermath.congruentPath p Hypermath.pathGround)',
+ 'Hypermath.axComposeNonempty': 'axiom Hypermath.axComposeNonempty : ∀ (x y : Hypermath.Form), Exists fun p => Not (Hypermath.congruentPath p Hypermath.pathGround)',
  'Hypermath.axCongruentPathSymm': 'axiom Hypermath.axCongruentPathSymm : ∀ (p q : Hypermath.DerivationPath), Hypermath.congruentPath p q → Hypermath.congruentPath q p',
  'Hypermath.axCongruentTrans': 'axiom Hypermath.axCongruentTrans : ∀ (x y z : Hypermath.Form), Hypermath.Congruent x y → Hypermath.Congruent y z → Hypermath.Congruent x z',
  'Hypermath.axCoop': 'axiom Hypermath.axCoop : ∀ (a b : Hypermath.Form), Exists fun c => And (Hypermath.Similar c a) (Hypermath.Similar c b)',
@@ -94,7 +94,7 @@ TARGET_CLAIM = TARGET_STATEMENT.replace(
     'theorem Hypermath.selfDerivation : ', 'def Hypermath.selfDerivation : Prop := ', 1)
 
 AUDIT_SOURCE_SHA256 = '13388378b5a8535f7833cee44b1ee83ccaab550c786a5dc8c7c2683e663a215e'
-COUNTERMODEL_SOURCE_SHA256 = 'e436ac7192f3486abc2498439a54a9136de51b2fb6dd2cd9528274b385a00799'
+COUNTERMODEL_SOURCE_SHA256 = 'df41c8c4fb871ec334a4b521606be46512e06a17226b8322f5014c7c75f4faf8'
 LEAN_BUILTINS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 # Reviewed finite congruence-preserving trace construction.
@@ -201,7 +201,7 @@ PROVED_DECLARATIONS.update({'Hypermath.finiteApplyIffIteration': 'theorem Hyperm
                                          '(p.seq q).expand) (Nat.repeat Hypermath.f2f q.length '
                                          '(Hypermath.finiteApplyPosition p.length))',
  'Hypermath.dEntryFromGroundFinite': 'theorem Hypermath.dEntryFromGroundFinite : ∀ {y : '
-                                     'Hypermath.Form}, Hypermath.DEntry Hypermath.ground y → '
+                                     'Hypermath.Form} (p : Hypermath.DEntry Hypermath.ground y), '
                                      'Hypermath.finiteApplyFromGround y',
  'Hypermath.finiteApplyPositionSimulation': 'theorem Hypermath.finiteApplyPositionSimulation : ∀ '
                                             '(n : Nat), Hypermath.Simulation '
@@ -258,64 +258,10 @@ PROVED_DEPENDENCIES = {'Hypermath.selfReadLength': ('Hypermath.Congruent', 'Hype
                                       'Hypermath.Form',
                                       'Hypermath.f2f',
                                       'Hypermath.ground'),
- 'Hypermath.finiteApplyPositionSimulation': ('Hypermath.Congruent',
-                                             'Hypermath.Form',
-                                             'Hypermath.HMSyntax',
-                                             'Hypermath.Semantics',
-                                             'Hypermath.Similar',
-                                             'Hypermath.Simulation',
-                                             'Hypermath.axSubstanceRequiresSemantics',
-                                             'Hypermath.axSyntaxRequiresSubstance',
-                                             'Hypermath.closeSemanticsOpaque',
-                                             'Hypermath.closeSyntaxOpaque',
-                                             'Hypermath.f2f',
-                                             'Hypermath.ground',
-                                             'Hypermath.traceLevels'),
- 'Hypermath.finiteApplyLimitExcluded': ('Hypermath.Congruent',
-                                        'Hypermath.Form',
-                                        'Hypermath.HMSyntax',
-                                        'Hypermath.Semantics',
-                                        'Hypermath.Similar',
-                                        'Hypermath.Simulation',
-                                        'Hypermath.axLimitNotFinite',
-                                        'Hypermath.axSubstanceRequiresSemantics',
-                                        'Hypermath.axSyntaxRequiresSubstance',
-                                        'Hypermath.closeSemanticsOpaque',
-                                        'Hypermath.closeSyntaxOpaque',
-                                        'Hypermath.f2f',
-                                        'Hypermath.ground',
-                                        'Hypermath.ordinalLimit',
-                                        'Hypermath.traceLevels'),
- 'Hypermath.ordinalLimitNotInD': ('Hypermath.Congruent',
-                                  'Hypermath.Form',
-                                  'Hypermath.HMSyntax',
-                                  'Hypermath.Semantics',
-                                  'Hypermath.Similar',
-                                  'Hypermath.Simulation',
-                                  'Hypermath.axLimitNotFinite',
-                                  'Hypermath.axSubstanceRequiresSemantics',
-                                  'Hypermath.axSyntaxRequiresSubstance',
-                                  'Hypermath.closeSemanticsOpaque',
-                                  'Hypermath.closeSyntaxOpaque',
-                                  'Hypermath.f2f',
-                                  'Hypermath.ground',
-                                  'Hypermath.ordinalLimit',
-                                  'Hypermath.traceLevels'),
- 'Hypermath.notGroundSpanningClaim': ('Hypermath.Congruent',
-                                      'Hypermath.Form',
-                                      'Hypermath.HMSyntax',
-                                      'Hypermath.Semantics',
-                                      'Hypermath.Similar',
-                                      'Hypermath.Simulation',
-                                      'Hypermath.axLimitNotFinite',
-                                      'Hypermath.axSubstanceRequiresSemantics',
-                                      'Hypermath.axSyntaxRequiresSubstance',
-                                      'Hypermath.closeSemanticsOpaque',
-                                      'Hypermath.closeSyntaxOpaque',
-                                      'Hypermath.f2f',
-                                      'Hypermath.ground',
-                                      'Hypermath.ordinalLimit',
-                                      'Hypermath.traceLevels')}
+ 'Hypermath.finiteApplyPositionSimulation': ('Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.traceLevels'),
+ 'Hypermath.finiteApplyLimitExcluded': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
+ 'Hypermath.ordinalLimitNotInD': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
+ 'Hypermath.notGroundSpanningClaim': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels')}
 
 OBSERVATION_SOURCE_SHA256 = '528fc4fe96beeca0e4b06783652348f66c5bc273f47446230cf684821a78413b'
 
@@ -501,17 +447,20 @@ DEFINITION_DECLARATIONS.update({'Hypermath.SimulationStep': 'def Hypermath.Simul
                                       'Hypermath.Form} → Hypermath.SimulationEntry x y → '
                                       'Hypermath.DEntry x y := fun {x y} path => '
                                       'Hypermath.Trace.map id '
-                                      '(@Hypermath.simulationEntryToDEntry.proof_1) path',
+                                      '(@Hypermath.simulationEntryToDEntry._proof_1) path',
  'Hypermath.DriverCycleWitness': 'structure Hypermath.DriverCycleWitness : Type number of '
-                                 'parameters: 0 constructor: Hypermath.DriverCycleWitness.mk : '
-                                 '(path : Hypermath.SimulationEntry Hypermath.deriver '
-                                 '(Hypermath.f2f (Hypermath.f2f Hypermath.deriver))) → Eq '
-                                 '(Hypermath.Trace.length path) 2 → Hypermath.driverCycleClaim → '
-                                 'Hypermath.DriverCycleWitness fields: path : '
+                                 'parameters: 0 fields: Hypermath.DriverCycleWitness.path : '
                                  'Hypermath.SimulationEntry Hypermath.deriver (Hypermath.f2f '
-                                 '(Hypermath.f2f Hypermath.deriver)) length_two : Eq '
-                                 '(Hypermath.Trace.length self.path) 2 closes : '
-                                 'Hypermath.driverCycleClaim',
+                                 '(Hypermath.f2f Hypermath.deriver)) '
+                                 'Hypermath.DriverCycleWitness.length_two : Eq '
+                                 '(Hypermath.Trace.length self.path) 2 '
+                                 'Hypermath.DriverCycleWitness.closes : '
+                                 'Hypermath.driverCycleClaim constructor: '
+                                 'Hypermath.DriverCycleWitness.mk (path : '
+                                 'Hypermath.SimulationEntry Hypermath.deriver (Hypermath.f2f '
+                                 '(Hypermath.f2f Hypermath.deriver))) (length_two : Eq '
+                                 '(Hypermath.Trace.length path) 2) (closes : '
+                                 'Hypermath.driverCycleClaim) : Hypermath.DriverCycleWitness',
  'Hypermath.driverCycleWitnessOfSteps': 'def Hypermath.driverCycleWitnessOfSteps : '
                                         'Hypermath.Simulation (Hypermath.f2f Hypermath.deriver) '
                                         'Hypermath.deriver → Hypermath.Simulation (Hypermath.f2f '
@@ -536,10 +485,12 @@ PROVED_DECLARATIONS.update({'Hypermath.simulationEntryToDEntry_length': 'theorem
                                              '(Hypermath.Trace.length '
                                              '(Hypermath.simulationEntryToDEntry path)) '
                                              '(Hypermath.Trace.length path)',
- 'Hypermath.selfDerivationOfWitness': 'theorem Hypermath.selfDerivationOfWitness : '
-                                      'Hypermath.DriverCycleWitness → Hypermath.selfDerivation',
- 'Hypermath.witness_has_two_D_steps': 'theorem Hypermath.witness_has_two_D_steps : '
-                                      'Hypermath.DriverCycleWitness → Exists fun path => Eq '
+ 'Hypermath.selfDerivationOfWitness': 'theorem Hypermath.selfDerivationOfWitness : ∀ '
+                                      '(witness : Hypermath.DriverCycleWitness), '
+                                      'Hypermath.selfDerivation',
+ 'Hypermath.witness_has_two_D_steps': 'theorem Hypermath.witness_has_two_D_steps : ∀ '
+                                      '(witness : Hypermath.DriverCycleWitness), '
+                                      'Exists fun path => Eq '
                                       '(Hypermath.Trace.length path) 2',
  'Hypermath.no_simulation_step_at_finite_of_successor_agreement': 'theorem '
                                                                   'Hypermath.no_simulation_step_at_finite_of_successor_agreement '
@@ -717,66 +668,9 @@ PROVED_DECLARATIONS.update({
 # whose type mentions every substrate parameter the structure is stated over.
 # The restatements below supersede the reviewed entries above.
 PROVED_DEPENDENCIES.update({
-    'Hypermath.finiteApplyLimitExcluded':
-        ('Hypermath.Congruent',
-         'Hypermath.DerivationPath',
-         'Hypermath.Derives',
-         'Hypermath.Form',
-         'Hypermath.HMSyntax',
-         'Hypermath.Semantics',
-         'Hypermath.Similar',
-         'Hypermath.Simulation',
-         'Hypermath.axSubstanceRequiresSemantics',
-         'Hypermath.axSyntaxRequiresSubstance',
-         'Hypermath.closeSemanticsOpaque',
-         'Hypermath.closeSyntaxOpaque',
-         'Hypermath.deriver',
-         'Hypermath.f2f',
-         'Hypermath.ground',
-         'Hypermath.ordinatics',
-         'Hypermath.pathEnd',
-         'Hypermath.pathStart',
-         'Hypermath.traceLevels'),
-    'Hypermath.ordinalLimitNotInD':
-        ('Hypermath.Congruent',
-         'Hypermath.DerivationPath',
-         'Hypermath.Derives',
-         'Hypermath.Form',
-         'Hypermath.HMSyntax',
-         'Hypermath.Semantics',
-         'Hypermath.Similar',
-         'Hypermath.Simulation',
-         'Hypermath.axSubstanceRequiresSemantics',
-         'Hypermath.axSyntaxRequiresSubstance',
-         'Hypermath.closeSemanticsOpaque',
-         'Hypermath.closeSyntaxOpaque',
-         'Hypermath.deriver',
-         'Hypermath.f2f',
-         'Hypermath.ground',
-         'Hypermath.ordinatics',
-         'Hypermath.pathEnd',
-         'Hypermath.pathStart',
-         'Hypermath.traceLevels'),
-    'Hypermath.notGroundSpanningClaim':
-        ('Hypermath.Congruent',
-         'Hypermath.DerivationPath',
-         'Hypermath.Derives',
-         'Hypermath.Form',
-         'Hypermath.HMSyntax',
-         'Hypermath.Semantics',
-         'Hypermath.Similar',
-         'Hypermath.Simulation',
-         'Hypermath.axSubstanceRequiresSemantics',
-         'Hypermath.axSyntaxRequiresSubstance',
-         'Hypermath.closeSemanticsOpaque',
-         'Hypermath.closeSyntaxOpaque',
-         'Hypermath.deriver',
-         'Hypermath.f2f',
-         'Hypermath.ground',
-         'Hypermath.ordinatics',
-         'Hypermath.pathEnd',
-         'Hypermath.pathStart',
-         'Hypermath.traceLevels'),
+    'Hypermath.finiteApplyLimitExcluded': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
+    'Hypermath.ordinalLimitNotInD': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
+    'Hypermath.notGroundSpanningClaim': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
     'Hypermath.no_simulation_step_at_finite_of_successor_agreement':
         ('Hypermath.Congruent',
          'Hypermath.DerivationPath',
@@ -927,66 +821,9 @@ PROVED_DEPENDENCIES.update({
          'Hypermath.ordinatics',
          'Hypermath.pathEnd',
          'Hypermath.pathStart'),
-    'Hypermath.deriverNotFinite':
-        ('Hypermath.Congruent',
-         'Hypermath.DerivationPath',
-         'Hypermath.Derives',
-         'Hypermath.Form',
-         'Hypermath.HMSyntax',
-         'Hypermath.Semantics',
-         'Hypermath.Similar',
-         'Hypermath.Simulation',
-         'Hypermath.axSubstanceRequiresSemantics',
-         'Hypermath.axSyntaxRequiresSubstance',
-         'Hypermath.closeSemanticsOpaque',
-         'Hypermath.closeSyntaxOpaque',
-         'Hypermath.deriver',
-         'Hypermath.f2f',
-         'Hypermath.ground',
-         'Hypermath.ordinatics',
-         'Hypermath.pathEnd',
-         'Hypermath.pathStart',
-         'Hypermath.traceLevels'),
-    'Hypermath.noFiniteObstructionAtDeriver':
-        ('Hypermath.Congruent',
-         'Hypermath.DerivationPath',
-         'Hypermath.Derives',
-         'Hypermath.Form',
-         'Hypermath.HMSyntax',
-         'Hypermath.Semantics',
-         'Hypermath.Similar',
-         'Hypermath.Simulation',
-         'Hypermath.axSubstanceRequiresSemantics',
-         'Hypermath.axSyntaxRequiresSubstance',
-         'Hypermath.closeSemanticsOpaque',
-         'Hypermath.closeSyntaxOpaque',
-         'Hypermath.deriver',
-         'Hypermath.f2f',
-         'Hypermath.ground',
-         'Hypermath.ordinatics',
-         'Hypermath.pathEnd',
-         'Hypermath.pathStart',
-         'Hypermath.traceLevels'),
-    'Hypermath.deriverNotInD':
-        ('Hypermath.Congruent',
-         'Hypermath.DerivationPath',
-         'Hypermath.Derives',
-         'Hypermath.Form',
-         'Hypermath.HMSyntax',
-         'Hypermath.Semantics',
-         'Hypermath.Similar',
-         'Hypermath.Simulation',
-         'Hypermath.axSubstanceRequiresSemantics',
-         'Hypermath.axSyntaxRequiresSubstance',
-         'Hypermath.closeSemanticsOpaque',
-         'Hypermath.closeSyntaxOpaque',
-         'Hypermath.deriver',
-         'Hypermath.f2f',
-         'Hypermath.ground',
-         'Hypermath.ordinatics',
-         'Hypermath.pathEnd',
-         'Hypermath.pathStart',
-         'Hypermath.traceLevels'),
+    'Hypermath.deriverNotFinite': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
+    'Hypermath.noFiniteObstructionAtDeriver': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
+    'Hypermath.deriverNotInD': ('Hypermath.Congruent', 'Hypermath.DerivationPath', 'Hypermath.Derives', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.ground', 'Hypermath.ordinatics', 'Hypermath.pathEnd', 'Hypermath.pathStart', 'Hypermath.traceLevels'),
     'Hypermath.deriverReachedByLimitPath':
         ('Hypermath.Congruent',
          'Hypermath.DerivationPath',
@@ -1077,40 +914,9 @@ PROVED_DECLARATIONS.update({
 })
 
 PROVED_DEPENDENCIES.update({
-    'Hypermath.triangleVerticesCoincide': (
-        'Hypermath.Form',
-        'Hypermath.HMSyntax',
-        'Hypermath.Substance',
-        'Hypermath.axSemanticsRequiresSyntax',
-        'Hypermath.axSubstanceRequiresSemantics',
-        'Hypermath.axSyntaxRequiresSubstance',
-    ),
-    'Hypermath.reflexivityLevelsCoincide': (
-        'Hypermath.Congruent',
-        'Hypermath.Form',
-        'Hypermath.Semantics',
-        'Hypermath.Simulation',
-        'Hypermath.Substance',
-        'Hypermath.axSemanticsRequiresSyntax',
-        'Hypermath.axSubstanceRequiresSemantics',
-        'Hypermath.axSyntaxRequiresSubstance',
-        'Hypermath.closeSemanticsOpaque',
-        'Hypermath.closeSubstanceOpaque',
-    ),
-    'Hypermath.reflexivityIsGroundReachability': (
-        'Hypermath.Congruent',
-        'Hypermath.Form',
-        'Hypermath.HMSyntax',
-        'Hypermath.Similar',
-        'Hypermath.Substance',
-        'Hypermath.axSemanticsRequiresSyntax',
-        'Hypermath.axSubstanceRequiresSemantics',
-        'Hypermath.axSyntaxRequiresSubstance',
-        'Hypermath.closeSubstanceOpaque',
-        'Hypermath.closeSyntaxOpaque',
-        'Hypermath.f2f',
-        'Hypermath.ground',
-    ),
+    'Hypermath.triangleVerticesCoincide': ('Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Substance', 'Hypermath.axSemanticsRequiresSyntax', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance'),
+    'Hypermath.reflexivityLevelsCoincide': ('Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Simulation', 'Hypermath.Substance', 'Hypermath.axSemanticsRequiresSyntax', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSemanticsOpaque', 'Hypermath.closeSubstanceOpaque'),
+    'Hypermath.reflexivityIsGroundReachability': ('Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Substance', 'Hypermath.axSemanticsRequiresSyntax', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSubstanceOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.f2f', 'Hypermath.ground'),
     'Hypermath.upperReflexivitiesAndReachabilityAgree': (
         'Hypermath.Congruent',
         'Hypermath.Form',
@@ -1128,20 +934,7 @@ PROVED_DEPENDENCIES.update({
         'Hypermath.f2f',
         'Hypermath.ground',
     ),
-    'Hypermath.globalCongruentReflexivityIsCofinality': (
-        'Hypermath.Congruent',
-        'Hypermath.Form',
-        'Hypermath.HMSyntax',
-        'Hypermath.Similar',
-        'Hypermath.Substance',
-        'Hypermath.axSemanticsRequiresSyntax',
-        'Hypermath.axSubstanceRequiresSemantics',
-        'Hypermath.axSyntaxRequiresSubstance',
-        'Hypermath.closeSubstanceOpaque',
-        'Hypermath.closeSyntaxOpaque',
-        'Hypermath.f2f',
-        'Hypermath.ground',
-    ),
+    'Hypermath.globalCongruentReflexivityIsCofinality': ('Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.HMSyntax', 'Hypermath.Semantics', 'Hypermath.Similar', 'Hypermath.Substance', 'Hypermath.axSemanticsRequiresSyntax', 'Hypermath.axSubstanceRequiresSemantics', 'Hypermath.axSyntaxRequiresSubstance', 'Hypermath.closeSubstanceOpaque', 'Hypermath.closeSyntaxOpaque', 'Hypermath.f2f', 'Hypermath.ground'),
 })
 
 # §VI.a: the filtration characterization, necessity half.

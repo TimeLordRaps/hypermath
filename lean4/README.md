@@ -1,7 +1,7 @@
 # Lean translation and proof audit
 
 This directory is an incomplete Lean 4 translation of the native `.hm` files.
-The pinned toolchain is Lean 4.14.0. A successful compilation accepts declarations
+The pinned toolchain is Lean 4.35.0. A successful compilation accepts declarations
 containing `sorry`; it does not establish their conclusions. Native `FORM` labels
 in source comments record the `.hm` classification, not completed Lean proofs.
 

@@ -378,6 +378,10 @@ COUNTERMODEL_PROPEXT = frozenset((
     "IrreflexiveSimilar.congruent_reflexivity_fails_with_unreached_form",
     "IrreflexiveSimilar.prefixAxioms_hold",
     "IrreflexiveSimilar.prefix_without_reflexive_or_symmetric_similar",
+    # Lean 4.35 reports `propext` for the transitivity denial: the proof
+    # applies a `≠` hypothesis to `rfl`, and 4.35 counts the `propext` that
+    # makes `≠` reduce to a function type. Lean 4.14 reported no axiom here.
+    "IrreflexiveSimilar.similar_transitive_claim_fails",
     "WeakPositionPrice.the_weak_position_is_unaffordable_here",
     "d_spans_ground_claim_fails",
     "driver_cycle_claim_fails",
@@ -480,7 +484,7 @@ GROUND_SYNTAX_DEPENDENCIES = {
         "wrong_argument_rejected", "wrong_rule_rejected", "malformed_record_rejected",
         "longer_malformed_record_rejected", "reused_record_checked", "malformed_reuse_rejected",
     )},
-    "Hypermath.GroundSyntaxChecks.distinct_records_retained": ["propext"],
+    'Hypermath.GroundSyntaxChecks.distinct_records_retained': ['propext'],
 }
 GROUND_SYNTAX_TARGETS = tuple(GROUND_SYNTAX_DEPENDENCIES)
 GROUND_DERIVATION_DEPENDENCIES = {
@@ -516,8 +520,8 @@ RECORD_ENCODING_DEPENDENCIES = {
         "unpack_pack", "parse_bits", "decode_code", "decode_toTerm",
         "code_injective", "toTerm_injective",
     )},
-    "Hypermath.GroundCode.pack_bounds": ["Classical.choice", "Quot.sound", "propext"],
-    "Hypermath.GroundCode.Tree.bits_length": ["propext"],
+    'Hypermath.GroundCode.pack_bounds': ['Classical.choice', 'Quot.sound', 'propext'],
+    'Hypermath.GroundCode.Tree.bits_length': ['propext'],
     **{"Hypermath.RecordEncoding." + name: ["propext"] for name in (
         "readTerm_termTree", "readTag_number",
     )},
@@ -536,14 +540,15 @@ RECORD_ENCODING_DEPENDENCIES = {
         "invalid_inputs_rejected", "invalid_join_rejected",
     )},
     **{"Hypermath.RecordEncodingChecks." + name: [] for name in (
-        "no_parse_fuel", "unknown_formula_tag_rejected", "unknown_record_tag_rejected",
-        "wrong_formula_arity_rejected", "wrong_record_arity_rejected",
-        "malformed_primitive_rejected", "malformed_tag_rejected",
+        "no_parse_fuel",
+    )},
+    **{"Hypermath.RecordEncodingChecks." + name: ["propext"] for name in (
+        "unknown_formula_tag_rejected", "unknown_record_tag_rejected", "wrong_formula_arity_rejected", "wrong_record_arity_rejected", "malformed_primitive_rejected", "malformed_tag_rejected",
     )},
 }
 RECORD_ENCODING_TARGETS = tuple(RECORD_ENCODING_DEPENDENCIES)
 RECORD_MACHINE_DEPENDENCIES = {
-    **{"Hypermath.RecordMachine." + name: [] for name in (
+    **{"Hypermath.RecordMachine." + name: ["propext"] for name in (
         "step_failed", "execute_failed", "execute_append", "endpoint_trace",
     )},
     **{"Hypermath.RecordMachine." + name: ["propext"] for name in (
@@ -556,13 +561,10 @@ RECORD_MACHINE_DEPENDENCIES = {
         "checkNumbers_agrees", "checkNumbers_codes", "checkNumbers_sound",
     )},
     **{"Hypermath.RecordMachineChecks." + name: [] for name in (
-        "example_accepted", "invalid_projection_rejected", "same_conclusion_different_execution",
-        "projection_cannot_hide_failed_premise", "stack_underflow_rejected",
-        "wrong_predicate_rejected", "wrong_argument_rejected",
-        "later_primitive_cannot_restore_failure", "correct_trace_accepted",
-        "omitted_step_rejected", "extra_step_rejected", "forged_state_rejected",
-        "wrong_trace_claim_rejected", "trace_for_other_record_rejected",
-        "accurate_failure_trace_not_acceptance", "five_instructions_for_separation",
+        "five_instructions_for_separation",
+    )},
+    **{"Hypermath.RecordMachineChecks." + name: ["propext"] for name in (
+        "example_accepted", "invalid_projection_rejected", "same_conclusion_different_execution", "projection_cannot_hide_failed_premise", "stack_underflow_rejected", "wrong_predicate_rejected", "wrong_argument_rejected", "later_primitive_cannot_restore_failure", "correct_trace_accepted", "omitted_step_rejected", "extra_step_rejected", "forged_state_rejected", "wrong_trace_claim_rejected", "trace_for_other_record_rejected", "accurate_failure_trace_not_acceptance",
     )},
     **{"Hypermath.RecordMachineChecks." + name: ["Quot.sound", "propext"] for name in (
         "packed_example_accepted", "packed_wrong_sort_rejected", "empty_packed_input_rejected",
@@ -584,7 +586,7 @@ RECORD_MACHINE_DEPENDENCIES.update({'Hypermath.RuleSubstitution.step_agrees': ['
  'Hypermath.RuleSubstitution.runTerm_toTerm': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitution.formula_code_rejected': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitution.record_code_rejected': ['Quot.sound', 'propext'],
- 'Hypermath.RuleSubstitution.no_rule_only_instantiation': [],
+ 'Hypermath.RuleSubstitution.no_rule_only_instantiation': ['propext'],
  'Hypermath.RuleSubstitution.readState_stateTree': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitution.readCall_tree': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitution.decodeCall_code': ['Quot.sound', 'propext'],
@@ -598,78 +600,60 @@ RECORD_MACHINE_DEPENDENCIES.update({'Hypermath.RuleSubstitution.step_agrees': ['
  'Hypermath.RuleSubstitution.encodedCheck_agrees': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitution.encodedCheck_sound': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitution.encodedCheck_quote': ['Quot.sound', 'propext'],
- 'Hypermath.RuleSubstitutionChecks.missing_substitution_rejected': [],
- 'Hypermath.RuleSubstitutionChecks.surplus_substitution_rejected': [],
- 'Hypermath.RuleSubstitutionChecks.wrong_substitution_sort_rejected': [],
- 'Hypermath.RuleSubstitutionChecks.unused_formula_argument_rejected': [],
- 'Hypermath.RuleSubstitutionChecks.unbound_term_variable_rejected': [],
- 'Hypermath.RuleSubstitutionChecks.unbound_formula_variable_rejected': [],
- 'Hypermath.RuleSubstitutionChecks.substituted_rule_checks_premise': [],
- 'Hypermath.RuleSubstitutionChecks.join_premise_order_matters': [],
- 'Hypermath.RuleSubstitutionChecks.untouched_stack_is_retained': [],
- 'Hypermath.RuleSubstitutionChecks.poisoned_input_remains_failed': [],
+ 'Hypermath.RuleSubstitutionChecks.missing_substitution_rejected': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.surplus_substitution_rejected': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.wrong_substitution_sort_rejected': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.unused_formula_argument_rejected': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.unbound_term_variable_rejected': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.unbound_formula_variable_rejected': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.substituted_rule_checks_premise': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.join_premise_order_matters': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.untouched_stack_is_retained': ['propext'],
+ 'Hypermath.RuleSubstitutionChecks.poisoned_input_remains_failed': ['propext'],
  'Hypermath.RuleSubstitutionChecks.unknown_rule_rejected': [],
- 'Hypermath.RuleSubstitutionChecks.malformed_state_rejected': [],
+ 'Hypermath.RuleSubstitutionChecks.malformed_state_rejected': ['propext'],
  'Hypermath.RuleSubstitutionChecks.failed_and_empty_state_distinct': [],
  'Hypermath.RuleSubstitutionChecks.encoded_call_checks_retained_premise': ['Quot.sound', 'propext'],
- 'Hypermath.RuleSubstitutionChecks.distinct_premises_have_distinct_call_terms': ['Quot.sound',
-                                                                                 'propext'],
+ 'Hypermath.RuleSubstitutionChecks.distinct_premises_have_distinct_call_terms': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitutionChecks.encoded_hidden_failure_rejected': ['Quot.sound', 'propext'],
  'Hypermath.RuleSubstitutionChecks.encoded_example_accepted': ['Quot.sound', 'propext']})
 RECORD_MACHINE_TARGETS = tuple(RECORD_MACHINE_DEPENDENCIES)
 FULL_MODEL_DEPENDENCIES = {
-    "HypermathFullAxiomModel.preClosureAxiomsWith_congruentPath": ['Classical.choice', 'Quot.sound', 'propext'],
-    "HypermathFullAxiomModel.asym_violates_axCongruentPathSymm": ['propext'],
-    "Hypermath.TerminalRetention.run_fixed": [],
-    "Hypermath.TerminalRetention.merged_fixed_states": [],
-    "Hypermath.TerminalRetention.finished_record": ["propext"],
-    "Hypermath.TerminalRetention.finished_fixed": ["propext"],
-    "Hypermath.TerminalRetention.finished_check": ["propext"],
-    "HypermathFullAxiomModel.primitive_run_value": ["propext"],
-    "HypermathFullAxiomModel.same_chain_orbits_meet": ["propext"],
-    "HypermathFullAxiomModel.same_chain_terminal_records_equal": ["propext"],
-    "HypermathFullAxiomModel.no_primitive_frame_checker": ["propext"],
-    "HypermathFullAxiomModel.full_clauses_without_primitive_frame_checker": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.terminal_witnesses_accepted": [],
-    "HypermathFullAxiomModel.directionality_holds": ["Quot.sound", "propext"],
-    "HypermathFullAxiomModel.full_clauses_with_directional_derives": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.fullAxiomsWith_congruentPath": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.congruentPathInternals_holds": [],
-    "HypermathFullAxiomModel.asym_full_axioms_hold": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.congruentPathInternals_claim_fails": ["propext"],
-    "HypermathFullAxiomModel.congruentPath_symmetry_independent": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.tupleCongruentPath_iff": [],
-    "HypermathFullAxiomModel.tuple_full_axioms_hold": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.tupleCongruentPath_symm_of_congruent_symm": [],
-    "HypermathFullAxiomModel.tuple_reading_consistent_and_conditional": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
+    'HypermathFullAxiomModel.preClosureAxiomsWith_congruentPath': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.asym_violates_axCongruentPathSymm': ['propext'],
+    'Hypermath.TerminalRetention.run_fixed': [],
+    'Hypermath.TerminalRetention.merged_fixed_states': [],
+    'Hypermath.TerminalRetention.finished_record': ['propext'],
+    'Hypermath.TerminalRetention.finished_fixed': ['propext'],
+    'Hypermath.TerminalRetention.finished_check': ['propext'],
+    'HypermathFullAxiomModel.primitive_run_value': ['propext'],
+    'HypermathFullAxiomModel.same_chain_orbits_meet': ['propext'],
+    'HypermathFullAxiomModel.same_chain_terminal_records_equal': ['propext'],
+    'HypermathFullAxiomModel.no_primitive_frame_checker': ['propext'],
+    'HypermathFullAxiomModel.full_clauses_without_primitive_frame_checker': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.terminal_witnesses_accepted': ['propext'],
+    'HypermathFullAxiomModel.directionality_holds': ['Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.full_clauses_with_directional_derives': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.fullAxiomsWith_congruentPath': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.congruentPathInternals_holds': [],
+    'HypermathFullAxiomModel.asym_full_axioms_hold': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.congruentPathInternals_claim_fails': ['propext'],
+    'HypermathFullAxiomModel.congruentPath_symmetry_independent': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.tupleCongruentPath_iff': [],
+    'HypermathFullAxiomModel.tuple_full_axioms_hold': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.tupleCongruentPath_symm_of_congruent_symm': [],
+    'HypermathFullAxiomModel.tuple_reading_consistent_and_conditional': ['Classical.choice', 'Quot.sound', 'propext'],
     **{"Hypermath.UnaryFormation." + name: [] for name in (
         "eval_ignores_an_input", "identity_collapses_relation", "no_term_identity",
         "pair_recovery_collapses", "no_term_pair_encoder", "natural_add_not_a_term",
         "singleton_term_identity", "universal_relation_term_identity",
     )},
-    "HypermathFullAxiomModel.no_fixed_term_identity": [],
-    "HypermathFullAxiomModel.no_fixed_term_pair_encoder": [],
-    "HypermathFullAxiomModel.full_clauses_without_fixed_term_composition": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
+    'HypermathFullAxiomModel.no_fixed_term_identity': [],
+    'HypermathFullAxiomModel.no_fixed_term_pair_encoder': [],
+    'HypermathFullAxiomModel.full_clauses_without_fixed_term_composition': ['Classical.choice', 'Quot.sound', 'propext'],
     **{"Hypermath.Sequential." + name: [] for name in (
         "unit_commutes", "uniform_separation_double_negates_unit", "no_uniform_separation",
-        "no_source_operation", "program_composition_executes", "program_noncommutative",
-        "program_order_changes_result",
+        "no_source_operation", "program_noncommutative",
         "naturalSequencing", "natural_commutative",
     )},
     **{"Hypermath.Sequential." + name: ["propext"] for name in (
@@ -678,11 +662,13 @@ FULL_MODEL_DEPENDENCIES = {
         "programSequencing", "program_not_commutative", "natural_no_inverses",
         "programLength", "program_length_preserves_composition",
         "program_length_forgets_order", "program_length_not_faithful",
+        # Lean 4.35 reports `propext` for these two: their statements are
+        # equations between executions, and 4.35 counts the `propext` that
+        # the equality between records needs. Lean 4.14 reported no axiom.
+        "program_composition_executes", "program_order_changes_result",
     )},
-    "HypermathFullAxiomModel.no_coherent_source_sequence": [],
-    "HypermathFullAxiomModel.full_clauses_without_coherent_source_sequence": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
+    'HypermathFullAxiomModel.no_coherent_source_sequence': [],
+    'HypermathFullAxiomModel.full_clauses_without_coherent_source_sequence': ['Classical.choice', 'Quot.sound', 'propext'],
     **{"HypermathFullAxiomModel." + name: [] for name in (
         "same_conclusion_opposite_acceptance", "no_conclusion_only_record_checker",
         "driver_cycle_claim_fails", "nontrivial_simulation_claim_fails",
@@ -706,33 +692,19 @@ FULL_MODEL_DEPENDENCIES = {
         "interpreted_separation_checked", "interpreted_wrong_claim_rejected", "other_chain_rejected",
         "rejected_record_has_native_closure", "native_closure_is_not_record_acceptance",
     )},
-    "HypermathFullAxiomModel.ground_is_not_its_image": [],
-    "HypermathFullAxiomModel.distinct_operations_claim_holds": [],
-    "HypermathFullAxiomModel.full_clauses_with_distinct_operations": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.transport_derives_is_symmetric": [],
-    "HypermathFullAxiomModel.directionality_independent": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.distinct_operations_independent": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
+    'HypermathFullAxiomModel.ground_is_not_its_image': [],
+    'HypermathFullAxiomModel.distinct_operations_claim_holds': [],
+    'HypermathFullAxiomModel.full_clauses_with_distinct_operations': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.transport_derives_is_symmetric': [],
+    'HypermathFullAxiomModel.directionality_independent': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.distinct_operations_independent': ['Classical.choice', 'Quot.sound', 'propext'],
     # §XIV: the three path clauses with compose, pathGround and congruentPath
     # all open. Varying congruentPath alone left reflexivity looking forced.
-    "HypermathFullAxiomModel.model_path_clauses": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.shift_path_clauses": ["Quot.sound", "propext"],
-    "HypermathFullAxiomModel.congruentPath_is_not_an_equivalence": [
-        "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.path_clauses_decide_nothing_about_congruence": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
-    "HypermathFullAxiomModel.closing_clauses_consistent_with_full_axioms": [
-        "Classical.choice", "Quot.sound", "propext",
-    ],
+    'HypermathFullAxiomModel.model_path_clauses': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.shift_path_clauses': ['Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.congruentPath_is_not_an_equivalence': ['Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.path_clauses_decide_nothing_about_congruence': ['Classical.choice', 'Quot.sound', 'propext'],
+    'HypermathFullAxiomModel.closing_clauses_consistent_with_full_axioms': ['Classical.choice', 'Quot.sound', 'propext'],
 }
 FULL_MODEL_TARGETS = tuple(FULL_MODEL_DEPENDENCIES)
 ACTION_COUNTERMODEL_TARGETS = tuple("HypermathFiniteActionCountermodel." + name for name in (
@@ -779,9 +751,15 @@ TARGET_AT_LIMIT_TARGETS = tuple("HypermathTargetAtLimitModel." + name for name i
 # two propositions carrying the target's own content cost no axiom at all.
 # The four carrying the target's own content and the successor law's own content
 # cost nothing: each is a structural term rather than a case split over clauses.
+#
+# `transport_successor_disagrees` is no longer axiom-free. Lean 4.35 reports
+# `propext` for it, where Lean 4.14.0 reported no axiom at all: the proof
+# compares two successor computations, and 4.35 counts the `propext` that the
+# comparison of records needs. The proposition's content is unchanged; only
+# the reported axiom set grew, and only by a Lean builtin.
 TARGET_AT_LIMIT_AXIOM_FREE = frozenset((
     "congruence_is_equivalence", "self_derivation_target_holds",
-    "successor_agreement_holds", "transport_successor_disagrees",
+    "successor_agreement_holds",
     "simulation_is_transitive", "transport_simulation_is_transitive",
     "transport_cycle_is_degenerate", "apply_moves_the_deriver",
 ))
@@ -817,24 +795,24 @@ LAYERED_DERIVATION_DEPENDENCIES = {'Hypermath.LayeredDerivation.Expression.run_s
  'Hypermath.LayeredDerivation.sequencing': ['Quot.sound', 'propext'],
  'Hypermath.LayeredDerivation.unfold_iterateLift': ['Quot.sound', 'propext'],
  'Hypermath.LayeredDerivation.unfold_lift': ['Quot.sound', 'propext'],
- 'Hypermath.LayeredDerivation.unfold_seq': [],
+ 'Hypermath.LayeredDerivation.unfold_seq': ['propext'],
  'Hypermath.LayeredDerivation.unfold_sound': ['Quot.sound', 'propext'],
  'Hypermath.LayeredDerivation.unfolded_claims_sound': ['Quot.sound', 'propext'],
  'Hypermath.LayeredDerivation.valid_lift': ['Quot.sound', 'propext'],
- 'Hypermath.LayeredDerivation.valid_seq': [],
+ 'Hypermath.LayeredDerivation.valid_seq': ['propext'],
  'Hypermath.LayeredDerivation.wrong_layer_rejected': ['propext'],
  'Hypermath.LayeredDerivationChecks.arbitrary_lifts_accepted': ['Quot.sound', 'propext'],
  'Hypermath.LayeredDerivationChecks.arbitrary_lifts_reject_invalid': ['Quot.sound', 'propext'],
- 'Hypermath.LayeredDerivationChecks.composed_accepted': [],
+ 'Hypermath.LayeredDerivationChecks.composed_accepted': ['propext'],
  'Hypermath.LayeredDerivationChecks.grouping_retained': [],
- 'Hypermath.LayeredDerivationChecks.invalid_base_rejected': [],
- 'Hypermath.LayeredDerivationChecks.invalid_composition_rejected': [],
+ 'Hypermath.LayeredDerivationChecks.invalid_base_rejected': ['propext'],
+ 'Hypermath.LayeredDerivationChecks.invalid_composition_rejected': ['propext'],
  'Hypermath.LayeredDerivationChecks.layer_boundary_preserves_expansion': ['Quot.sound', 'propext'],
  'Hypermath.LayeredDerivationChecks.layer_boundary_retained': [],
- 'Hypermath.LayeredDerivationChecks.lost_repetition_rejected': [],
+ 'Hypermath.LayeredDerivationChecks.lost_repetition_rejected': ['propext'],
  'Hypermath.LayeredDerivationChecks.malformed_atom_rejected': ['propext'],
- 'Hypermath.LayeredDerivationChecks.reversed_claims_rejected': [],
- 'Hypermath.LayeredDerivationChecks.wrong_layer_atom_rejected': []}
+ 'Hypermath.LayeredDerivationChecks.reversed_claims_rejected': ['propext'],
+ 'Hypermath.LayeredDerivationChecks.wrong_layer_atom_rejected': ['propext']}
 # Reviewed context construction and adversarial premise/trace checks. These
 # dependencies permit no native assumptions, choice axiom, or admissions.
 LAYERED_DERIVATION_DEPENDENCIES.update({
@@ -849,12 +827,12 @@ LAYERED_DERIVATION_DEPENDENCIES.update({
     'Hypermath.ContextualComposition.lifted_recovery': ['Quot.sound', 'propext'],
     'Hypermath.ContextualComposition.lifted_history': ['Quot.sound', 'propext'],
     'Hypermath.ContextualComposition.joined_trace_check': ['propext'],
-    'Hypermath.LayeredDerivationChecks.isolated_trace_splice_rejected': [],
-    'Hypermath.LayeredDerivationChecks.contextual_trace_accepted': [],
+    'Hypermath.LayeredDerivationChecks.isolated_trace_splice_rejected': ['propext'],
+    'Hypermath.LayeredDerivationChecks.contextual_trace_accepted': ['propext'],
     'Hypermath.LayeredDerivationChecks.asserted_context_can_execute': ['Quot.sound', 'propext'],
     'Hypermath.LayeredDerivationChecks.unsupported_premise_rejected': ['Quot.sound', 'propext'],
     'Hypermath.LayeredDerivationChecks.invalid_join_lifts_rejected': ['Quot.sound', 'propext'],
-    'Hypermath.LayeredDerivationChecks.joined_claim_order_checked': [],
+    'Hypermath.LayeredDerivationChecks.joined_claim_order_checked': ['propext'],
 })
 LAYERED_DERIVATION_DEPENDENCIES.update({
     'Hypermath.OperationalCorrespondence.run_append': ['propext'],
@@ -873,8 +851,8 @@ LAYERED_DERIVATION_DEPENDENCIES.update({
     'Hypermath.LayeredDerivationChecks.alias_step_not_closed': [],
     'Hypermath.LayeredDerivationChecks.canonical_lift_check_passes': [],
     'Hypermath.LayeredDerivationChecks.reached_alias_lift_loses_information': [],
-    'Hypermath.LayeredDerivationChecks.direct_step_corresponds': [],
-    'Hypermath.LayeredDerivationChecks.tampered_endpoint_rejected': [],
+    'Hypermath.LayeredDerivationChecks.direct_step_corresponds': ['propext'],
+    'Hypermath.LayeredDerivationChecks.tampered_endpoint_rejected': ['propext'],
 })
 LAYERED_DERIVATION_DEPENDENCIES.update({'Hypermath.RetainedExecution.readInstruction_instructionTree': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.readFrame_frameTree': ['Quot.sound', 'propext'],
@@ -887,7 +865,7 @@ LAYERED_DERIVATION_DEPENDENCIES.update({'Hypermath.RetainedExecution.readInstruc
  'Hypermath.RetainedExecution.lowerAtom_lift': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.inspect_lift': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.check_lift': ['Quot.sound', 'propext'],
- 'Hypermath.RetainedExecution.inspect_seq': [],
+ 'Hypermath.RetainedExecution.inspect_seq': ['propext'],
  'Hypermath.RetainedExecution.check_seq': ['propext'],
  'Hypermath.RetainedExecution.lift_preserves_composition': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.recoverThrough_iterateLift': ['Quot.sound', 'propext'],
@@ -901,10 +879,10 @@ LAYERED_DERIVATION_DEPENDENCIES.update({'Hypermath.RetainedExecution.readInstruc
  'Hypermath.RetainedExecution.checked_surface_sound': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.sequencing': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.liftMap': ['Quot.sound', 'propext'],
- 'Hypermath.RetainedExecution.Checks.erased_record_still_valid': [],
- 'Hypermath.RetainedExecution.Checks.erased_frame_rejected': [],
- 'Hypermath.RetainedExecution.Checks.wrong_state_rejected': [],
- 'Hypermath.RetainedExecution.Checks.incomplete_frame_rejected': [],
+ 'Hypermath.RetainedExecution.Checks.erased_record_still_valid': ['propext'],
+ 'Hypermath.RetainedExecution.Checks.erased_frame_rejected': ['propext'],
+ 'Hypermath.RetainedExecution.Checks.wrong_state_rejected': ['propext'],
+ 'Hypermath.RetainedExecution.Checks.incomplete_frame_rejected': ['propext'],
  'Hypermath.RetainedExecution.Checks.erased_history_retained': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.Checks.erased_history_rejected': ['Quot.sound', 'propext'],
  'Hypermath.RetainedExecution.Checks.composed_frames_retained': ['Quot.sound', 'propext'],
@@ -926,36 +904,15 @@ LAYERED_DERIVATION_DEPENDENCIES.update({'Hypermath.PathLayers.expand_identity': 
  'Hypermath.PathLayers.no_steps_remains_empty': [],
  'Hypermath.PathLayers.native_reachability_iff': ['Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.f2f'],
  'Hypermath.PathLayers.native_endpoint_preserved': ['Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.f2f'],
- 'Hypermath.PathLayers.native_composition_lift_preserves': ['Hypermath.Congruent',
-                                                            'Hypermath.Form',
-                                                            'Hypermath.f2f',
-                                                            'propext'],
+ 'Hypermath.PathLayers.native_composition_lift_preserves': ['Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.f2f', 'propext'],
  'Hypermath.PathLayers.native_without_steps': ['Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.f2f'],
- 'Hypermath.PathLayers.cycle_witness_length_preserved': ['Hypermath.Congruent',
-                                                         'Hypermath.Form',
-                                                         'Hypermath.Simulation',
-                                                         'Hypermath.deriver',
-                                                         'Hypermath.f2f',
-                                                         'Hypermath.filtrationSimCong'],
- 'Hypermath.PathLayers.recoverCycle_reifyCycle': ['Hypermath.Form',
-                                                  'Hypermath.Simulation',
-                                                  'Hypermath.deriver',
-                                                  'Hypermath.f2f',
-                                                  'propext'],
- 'Hypermath.PathLayers.cycle_surface_iff_witness': ['Hypermath.Form',
-                                                    'Hypermath.Simulation',
-                                                    'Hypermath.deriver',
-                                                    'Hypermath.f2f'],
+ 'Hypermath.PathLayers.cycle_witness_length_preserved': ['Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.Simulation', 'Hypermath.deriver', 'Hypermath.f2f', 'Hypermath.filtrationSimCong'],
+ 'Hypermath.PathLayers.recoverCycle_reifyCycle': ['Hypermath.Form', 'Hypermath.Simulation', 'Hypermath.deriver', 'Hypermath.f2f', 'propext'],
+ 'Hypermath.PathLayers.cycle_surface_iff_witness': ['Hypermath.Form', 'Hypermath.Simulation', 'Hypermath.deriver', 'Hypermath.f2f'],
  'Hypermath.PathLayers.loopSequencing': ['propext'],
  'Hypermath.PathLayers.loopLiftMap': ['propext'],
- 'Hypermath.PathLayers.reifyCycle': ['Hypermath.Form',
-                                     'Hypermath.Simulation',
-                                     'Hypermath.deriver',
-                                     'Hypermath.f2f'],
- 'Hypermath.PathLayers.recoverCycle': ['Hypermath.Form',
-                                       'Hypermath.Simulation',
-                                       'Hypermath.deriver',
-                                       'Hypermath.f2f'],
+ 'Hypermath.PathLayers.reifyCycle': ['Hypermath.Form', 'Hypermath.Simulation', 'Hypermath.deriver', 'Hypermath.f2f'],
+ 'Hypermath.PathLayers.recoverCycle': ['Hypermath.Form', 'Hypermath.Simulation', 'Hypermath.deriver', 'Hypermath.f2f'],
  'Hypermath.PathLayers.Checks.two_steps_retained': ['propext'],
  'Hypermath.PathLayers.Checks.nested_paths_recovered': ['propext'],
  'Hypermath.PathLayers.Checks.grouping_remains_distinct': [],
@@ -971,19 +928,13 @@ LAYERED_DERIVATION_DEPENDENCIES.update({'Hypermath.PathTransport.Alignment.start
  'Hypermath.PathTransport.raise_retains_certificate': [],
  'Hypermath.PathTransport.raise_recovers_surface': ['propext'],
  'Hypermath.PathTransport.raise_preserves_path': [],
- 'Hypermath.PathTransport.native_law_iff_transfer': ['Hypermath.Congruent',
-                                                     'Hypermath.Form',
-                                                     'Hypermath.Simulation',
-                                                     'Hypermath.f2f'],
+ 'Hypermath.PathTransport.native_law_iff_transfer': ['Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.Simulation', 'Hypermath.f2f'],
  'Hypermath.PathTransport.Reproduction.append': [],
  'Hypermath.PathTransport.reproduce': [],
  'Hypermath.PathTransport.composeAcross': [],
  'Hypermath.PathTransport.atLayer': [],
  'Hypermath.PathTransport.raise': [],
- 'Hypermath.PathTransport.nativeTransfer': ['Hypermath.Congruent',
-                                            'Hypermath.Form',
-                                            'Hypermath.Simulation',
-                                            'Hypermath.f2f'],
+ 'Hypermath.PathTransport.nativeTransfer': ['Hypermath.Congruent', 'Hypermath.Form', 'Hypermath.Simulation', 'Hypermath.f2f'],
  'Hypermath.PathTransport.Checks.reproduced_copy_changes_endpoint': [],
  'Hypermath.PathTransport.Checks.original_and_copy_retained': [],
  'Hypermath.PathTransport.Checks.path_preserves_component': [],
@@ -999,11 +950,10 @@ LAYERED_DERIVATION_DEPENDENCIES.update({'HypermathTransportCountermodel.simulati
  'HypermathTransportCountermodel.related_starts_are_ground_generated': [],
  'HypermathTransportCountermodel.step_stays_in_cycle': ['propext'],
  'HypermathTransportCountermodel.path_stays_in_cycle': ['propext'],
- 'HypermathTransportCountermodel.no_finite_reproduction': ['Quot.sound', 'propext'],
- 'HypermathTransportCountermodel.native_one_step_law_fails': ['Quot.sound', 'propext'],
- 'HypermathTransportCountermodel.no_step_transfer': ['Quot.sound', 'propext'],
- 'HypermathTransportCountermodel.full_model_with_cycle_without_reproduction': ['Quot.sound',
-                                                                               'propext'],
+ 'HypermathTransportCountermodel.no_finite_reproduction': ['propext'],
+ 'HypermathTransportCountermodel.native_one_step_law_fails': ['propext'],
+ 'HypermathTransportCountermodel.no_step_transfer': ['propext'],
+ 'HypermathTransportCountermodel.full_model_with_cycle_without_reproduction': ['propext'],
  'HypermathTransportCountermodel.cycleWitness': []})
 LAYERED_DERIVATION_DEPENDENCIES.update({'HypermathTransportCountermodel.congruent_is_total': [],
  'HypermathTransportCountermodel.distinct_operations_claim_fails': [],
@@ -1344,7 +1294,11 @@ def digest(value: dict) -> str:
 
 def dependency_records(output: str, expected: tuple[str, ...]) -> dict[str, list[str]]:
     records = {}
-    pattern = r"(?m)^'([^'\n]+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+    # The axiom list may be printed across several lines: Lean 4.14 wrapped a
+    # long list one axiom per line, while 4.35 prints it on one line. The body
+    # is therefore matched with DOTALL so that a wrapped list reads as one
+    # record rather than as a malformed one.
+    pattern = r"(?ms)^'([^'\n]+)' (?:depends on axioms:\s*\[(.*?)\]|does not depend on any axioms)"
     report_prefix = r"(?m)^'[^'\n]+' (?:depends on axioms:|does not depend on any axioms)"
     matches = list(re.finditer(pattern, output))
     if len(matches) != len(re.findall(report_prefix, output)):
@@ -1356,6 +1310,9 @@ def dependency_records(output: str, expected: tuple[str, ...]) -> dict[str, list
         if match.group(2) is None:
             deps = []
         else:
+            # An empty item means a malformed list -- a doubled comma, or a
+            # trailing one. Such a list is refused rather than read as a
+            # shorter axiom set.
             deps = [item.strip() for item in match.group(2).split(",")]
             if not deps or any(not item for item in deps):
                 raise ValueError("empty axiom dependency")
@@ -1367,6 +1324,28 @@ def dependency_records(output: str, expected: tuple[str, ...]) -> dict[str, list
     if set(records) != set(expected):
         raise ValueError("missing or unexpected dependency records")
     return records
+
+
+def _strip_printer_attributes(declaration: str) -> str:
+    """Remove the attribute prefix a Lean printer may put before a declaration.
+
+    Lean 4.35 tags a theorem whose proof is syntactically ``rfl`` with the
+    builtin ``@[defeq]`` attribute, and its printer emits that attribute ahead
+    of the declaration. The attribute records how a theorem may be used by
+    ``dsimp``; it says nothing about the theorem's statement, its name, or its
+    kind. The reviewed baseline records statements, so the attribute prefix is
+    removed here and the comparison stays about the mathematics.
+
+    Only a leading attribute group is removed, and only a group the printer
+    itself produces: ``@[...]`` immediately before the declaration keyword.
+    A declaration that is genuinely prefixed by a reviewed attribute, such as
+    the ``@[reducible]`` on a definition, keeps that prefix, because the
+    reviewed baseline compares definition attributes verbatim.
+    """
+    match = re.match(r"^@\[(defeq|backward_defeq)\]\s+", declaration)
+    if match:
+        return declaration[match.end():]
+    return declaration
 
 
 def target_declaration_kind(output: str) -> str | None:
@@ -1386,7 +1365,8 @@ def kernel_declarations(output: str) -> dict[str, str]:
     """Read marked kernel declarations under the pinned printer configuration."""
     pattern = r"(?m)^HYPERMATH_DECL_BEGIN:([\w.]+)\n(.*?)^HYPERMATH_DECL_END:\1$"
     pairs = re.findall(pattern, output.replace("\r\n", "\n"), re.S | re.M)
-    records = {name: " ".join(body.split()) for name, body in pairs}
+    records = {name: _strip_printer_attributes(" ".join(body.split()))
+               for name, body in pairs}
     expected = set(AXIOM_DECLARATIONS) | set(DEFINITION_DECLARATIONS) | set(PROVED_DECLARATIONS) | {TARGET}
     if len(records) != len(pairs) or set(records) != expected:
         raise ValueError("missing, duplicate, or unexpected kernel declaration report")
