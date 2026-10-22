@@ -2656,6 +2656,8 @@ def test_the_layer_stack_is_a_chain_and_the_measure_says_so() -> None:
     from hypermath_foundations._reports import (
         LAYER_CONSUMPTION_SUPPORT, LAYER_FILE_ORDER)
 
+    from hypermath_foundations._reports import LAYER_AXIOM_HOME
+
     order = LAYER_FILE_ORDER
     for index, layer in enumerate(order):
         sources = LAYER_CONSUMPTION_SUPPORT[layer]
@@ -2666,8 +2668,15 @@ def test_the_layer_stack_is_a_chain_and_the_measure_says_so() -> None:
             assert other in order, other
             assert order.index(other) <= index, (
                 f"{layer} consumes {other}, which is above it")
-        # And it reaches every layer at or below itself.
-        for other in order[:index + 1]:
+        # And it reaches every layer at or below itself --- except itself,
+        # when it declares no axiom to reach. `L4Compositional` is a
+        # construction over the layers beneath it and introduces no kernel
+        # axiom, so there is nothing of its own for it to consume. The
+        # exception is read from the axiom table rather than written here, so
+        # a layer that starts declaring axioms loses it automatically.
+        own = [name for name, home in LAYER_AXIOM_HOME.items() if home == layer]
+        reachable = order[:index + 1] if own else order[:index]
+        for other in reachable:
             assert other in sources, f"{layer} does not consume {other}"
 
 
@@ -3103,7 +3112,7 @@ def _reports_layer_home(name: str) -> str:
 # How the vocabulary is distributed over files. Fourteen of the twenty-four
 # consume nothing and are pinned by their absence from the support table; of
 # the ten that remain, five contain nothing else and five are the seam.
-SWEPT_FILES = 25
+SWEPT_FILES = 26
 BRIDGE_FILES = ("FiniteAction", "GroundDerivation", "GroundSyntax",
                 "PathLayers", "PathTransport")
 
@@ -4336,14 +4345,14 @@ def test_every_name_the_sources_cite_resolves_or_is_classified() -> None:
     """The guard above reads the documents. This reads the other prose.
 
     Every name check in this repository reads `docs/**/*.md` and `README.md`,
-    and `lean4/` carries 3,738 lines of comment prose, most of them inside doc
+    and `lean4/` carries 4,013 lines of comment prose, most of them inside doc
     comments, which are rendered as this project's API documentation and are
     the first thing a reader of the sources meets.
 
     That prose was not unread, and the first draft of this said it was. Five
     guards in `tests/test_discharge_pointers.py` reach into it, each keyed to a
-    narrow trigger: a line carrying the word "discharge", which is 40 of the
-    3,738; a name qualified by one of this project's namespace roots; or the
+    narrow trigger: a line carrying the word "discharge", which is 45 of the
+    4,013; a name qualified by one of this project's namespace roots; or the
     prose inside an admission's own docstring. Between them they reached 55 of
     the names these comments cite. The other 254 were read by nothing, and
     a count of what is covered cannot see what is not --- the same floor that
@@ -4360,7 +4369,7 @@ def test_every_name_the_sources_cite_resolves_or_is_classified() -> None:
     What this does *not* do is keep its own list of exceptions. The
     classification the documents needed --- withdrawn, superseded, another
     project's, a value, a binder --- turns out to be the classification this
-    prose needs, with not one entry added: of 323 names cited here, eight
+    prose needs, with not one entry added: of 334 names cited here, eight
     do not resolve and all eight are already written down. That is worth stating,
     because it is evidence the table is about the project rather than about the
     documents, and a second table would have been a second thing to keep true.
@@ -4562,7 +4571,7 @@ def test_the_documents_claim_more_discharges_than_the_sources_do() -> None:
     module it lives in says so in its first line: *cross-module discharge
     pointers in the Lean sources*. That was where the rot had been found, so
     that was where the guard went. It was never where most of the claims are.
-    The Lean comments carry the word on 40 lines; this project's own documents
+    The Lean comments carry the word on 45 lines; this project's own documents
     carry it on 108 lines, across 20 files. Both readers take every line with
     the word on it rather than every line making the claim, so both numbers are
     upper bounds on claims and the comparison between them is the honest part:

@@ -966,7 +966,7 @@ LAYERED_DERIVATION_TARGETS = tuple(LAYERED_DERIVATION_DEPENDENCIES)
 # order they are layered. A report names two vocabularies at once: the Lean
 # foundation axioms a proof costs, and the declarations from this list it
 # uses. Only the second says anything about the layer stack.
-LAYER_FILE_ORDER = ('L0Ground', 'L1Relations', 'L2Operations', 'L3Ordinatics')
+LAYER_FILE_ORDER = ('L0Ground', 'L1Relations', 'L2Operations', 'L3Ordinatics', 'L4Compositional')
 # What the Lean kernel supplies, plus the marker an admitted proof leaves
 # behind. Derived from the reviewed list rather than spelled again: two
 # spellings of one list in two modules is two things to keep right, and the
@@ -1055,6 +1055,7 @@ LAYER_CONSUMPTION_SUPPORT = {
     'L1Relations': ('L0Ground', 'L1Relations'),
     'L2Operations': ('L0Ground', 'L1Relations', 'L2Operations'),
     'L3Ordinatics': ('L0Ground', 'L1Relations', 'L2Operations', 'L3Ordinatics'),
+    'L4Compositional': ('L0Ground', 'L1Relations', 'L2Operations', 'L3Ordinatics'),
     'PathLayers': ('L0Ground', 'L1Relations'),
     'PathTransport': ('L0Ground',),
     'QuadrilateralFiltration': ('L0Ground',),
@@ -1106,6 +1107,7 @@ LAYER_WHOLLY_CONSUMING = (
     'L1Relations',
     'L2Operations',
     'L3Ordinatics',
+    'L4Compositional',
     'QuadrilateralFiltration',
 )
 

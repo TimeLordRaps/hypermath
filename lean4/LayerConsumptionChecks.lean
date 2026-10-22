@@ -22,6 +22,7 @@ import Hypermath.L0Ground
 import Hypermath.L1Relations
 import Hypermath.L2Operations
 import Hypermath.L3Ordinatics
+import Hypermath.L4Compositional
 import Hypermath.LayeredDerivation
 import Hypermath.Observation
 import Hypermath.OperationalCorrespondence
@@ -924,3 +925,40 @@ import Hypermath.UnaryFormation
 #print axioms Hypermath.UnaryFormation.singleton_term_identity
 #print axioms Hypermath.UnaryFormation.universal_relation_term_identity
 
+
+-- L4Compositional
+#print axioms Hypermath.groundedEntry
+#print axioms Hypermath.CompositionalSubuniverse
+#print axioms Hypermath.memberOf
+#print axioms Hypermath.compositionalSubuniverseIsInhabited
+#print axioms Hypermath.groundIsMemberOfSubuniverse
+#print axioms Hypermath.finiteClosureIsMembers
+#print axioms Hypermath.everyMemberIsAGroundedDerivation
+#print axioms Hypermath.subuniverseHasAMember
+#print axioms Hypermath.groundedEntryReachesFiniteClosure
+#print axioms Hypermath.everyMemberIsInTheFiniteClosure
+#print axioms Hypermath.compositionalSubuniverseIsClosedUnderComposition
+#print axioms Hypermath.reflectionEntry
+#print axioms Hypermath.reflectionIsGrounded
+#print axioms Hypermath.reflectionIsAMember
+#print axioms Hypermath.reflectionPreservesMembership
+#print axioms Hypermath.derivableIn
+#print axioms Hypermath.derivableInIsDerivesIn
+#print axioms Hypermath.derivesIsTheAbstractionOfDerivableIn
+#print axioms Hypermath.derivableInForgetsQuanta
+#print axioms Hypermath.groundDerivesItself
+#print axioms Hypermath.dEntryYieldsDerivableIn
+#print axioms Hypermath.everyMemberIsDerivedFromGround
+#print axioms Hypermath.subuniverseCompletenessObligation
+#print axioms Hypermath.theDerivationHalfIsProved
+#print axioms Hypermath.theObligationAndTheProvedHalfHaveTheSameShape
+#print axioms Hypermath.iterateIsSimilarToGround
+#print axioms Hypermath.membersAreSimilarToGround
+#print axioms Hypermath.traceCompositionIsAssociative
+#print axioms Hypermath.selfReadIsTheEntryIdentity
+#print axioms Hypermath.membersAreFinitelyApplicable
+#print axioms Hypermath.membersAreNotTheDeriver
+#print axioms Hypermath.memberLandingLowersThroughTheFiltration
+#print axioms Hypermath.pathCompositionHasAnIdentity
+#print axioms Hypermath.membersAreNotTheLimit
+#print axioms Hypermath.reflectionStaysInsideTheCollection

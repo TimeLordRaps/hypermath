@@ -1035,7 +1035,7 @@ PROVED_DEPENDENCIES.update({
     ),
 })
 
-LAYER_CONSUMPTION_CHECKS_SOURCE_SHA256 = '4b56ad54a0277bb6d3f623340feedcb9d1cb421c0b4ae82c5979d54186b3256e'
+LAYER_CONSUMPTION_CHECKS_SOURCE_SHA256 = '8db2faa68dd38d3fa43bad5a0a204c891c3e3efc184c6a4e0598b985a6bce92c'
 
 # Every public declaration in lean4/Hypermath/, with the file that declares it.
 # The sweep reports one axiom list per entry; the entries themselves are the
@@ -1877,4 +1877,39 @@ LAYER_DECLARATION_HOME = {
     'HypermathTransportCountermodel.structDistinct': 'TransportCountermodel',
     'HypermathTransportCountermodel.structOrbits': 'TransportCountermodel',
     'HypermathTransportCountermodel.unmatchedStep': 'TransportCountermodel',
+    'Hypermath.groundedEntry': 'L4Compositional',
+    'Hypermath.CompositionalSubuniverse': 'L4Compositional',
+    'Hypermath.memberOf': 'L4Compositional',
+    'Hypermath.compositionalSubuniverseIsInhabited': 'L4Compositional',
+    'Hypermath.groundIsMemberOfSubuniverse': 'L4Compositional',
+    'Hypermath.finiteClosureIsMembers': 'L4Compositional',
+    'Hypermath.everyMemberIsAGroundedDerivation': 'L4Compositional',
+    'Hypermath.subuniverseHasAMember': 'L4Compositional',
+    'Hypermath.groundedEntryReachesFiniteClosure': 'L4Compositional',
+    'Hypermath.everyMemberIsInTheFiniteClosure': 'L4Compositional',
+    'Hypermath.compositionalSubuniverseIsClosedUnderComposition': 'L4Compositional',
+    'Hypermath.reflectionEntry': 'L4Compositional',
+    'Hypermath.reflectionIsGrounded': 'L4Compositional',
+    'Hypermath.reflectionIsAMember': 'L4Compositional',
+    'Hypermath.reflectionPreservesMembership': 'L4Compositional',
+    'Hypermath.derivableIn': 'L4Compositional',
+    'Hypermath.derivableInIsDerivesIn': 'L4Compositional',
+    'Hypermath.derivesIsTheAbstractionOfDerivableIn': 'L4Compositional',
+    'Hypermath.derivableInForgetsQuanta': 'L4Compositional',
+    'Hypermath.groundDerivesItself': 'L4Compositional',
+    'Hypermath.dEntryYieldsDerivableIn': 'L4Compositional',
+    'Hypermath.everyMemberIsDerivedFromGround': 'L4Compositional',
+    'Hypermath.subuniverseCompletenessObligation': 'L4Compositional',
+    'Hypermath.theDerivationHalfIsProved': 'L4Compositional',
+    'Hypermath.theObligationAndTheProvedHalfHaveTheSameShape': 'L4Compositional',
+    'Hypermath.iterateIsSimilarToGround': 'L4Compositional',
+    'Hypermath.membersAreSimilarToGround': 'L4Compositional',
+    'Hypermath.traceCompositionIsAssociative': 'L4Compositional',
+    'Hypermath.selfReadIsTheEntryIdentity': 'L4Compositional',
+    'Hypermath.membersAreFinitelyApplicable': 'L4Compositional',
+    'Hypermath.membersAreNotTheDeriver': 'L4Compositional',
+    'Hypermath.memberLandingLowersThroughTheFiltration': 'L4Compositional',
+    'Hypermath.pathCompositionHasAnIdentity': 'L4Compositional',
+    'Hypermath.membersAreNotTheLimit': 'L4Compositional',
+    'Hypermath.reflectionStaysInsideTheCollection': 'L4Compositional',
 }

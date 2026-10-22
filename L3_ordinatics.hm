@@ -10,7 +10,9 @@
 --   (b) deriver ==-cycle — constructive proof that the deriver orbits at ==
 --   (c) path-length arithmetic — natural number encoding via apply-chains
 --
--- Layer boundary: terminal layer. No layer above.
+-- Layer boundary: no term from L4 or above appears in any statement here.
+--   L4 is the layer above: it adds a collection over derivations, and adds no
+--   term to L3.
 --   L2 terms in scope: all L0-L2 primitives, relations, opaques, axioms.
 --   L3 sources from ordinatics: ordinal_limit, ordinal_succ, and the four laws
 --     over them. These are one imported interface, not L3-native content.
@@ -657,9 +659,11 @@ derive deriver-position-consequences as FORM:
     -- surprises.
 
 
-graduation L3 -> terminal:
+graduation L3 -> L4:
     name: "self-derivation-is-ground-closure"
-    -- The universe is self-closed. No further layer is necessary.
+    -- The universe is self-closed with respect to self-derivation. The
+    -- self-derivation target is unchanged by L4, which adds a collection over
+    -- derivations rather than a new derivation.
     --
     -- Self-derivation (this layer) = ground-closure expressed through the deriver.
     -- Every self-kernel (L0-L3) IS a classification act.
@@ -672,7 +676,7 @@ graduation L3 -> terminal:
     -- Their composition is a fixed point: minimize := trickle-down × orbit-reflexion.
     -- The fixed point exists (bounded below, lexicographically decreasing).
     --
-    -- Why no L4:
+    -- Why no L4 as a *kernel* layer:
     --   (a) ClosureStatus as a type adds nothing: FORM/FRAME labels exist from L0.
     --   (b) classify as a procedure adds nothing: self-kernels perform classification.
     --   (c) reflexion is L2 content (D-is-reflexive + path-ground-is-identity).
@@ -681,14 +685,35 @@ graduation L3 -> terminal:
     --   (f) Separating orbit-quotient from reflexion-quotient adds unnecessary
     --       complexity — they are one quotient seen from two directions.
     --
-    -- Terminal state:
+    --   L4 exists, and it is none of those. It is not a kernel layer: it adds
+    --   no axiom, no primitive, and no operation. It is a *collection* over
+    --   the derivations L0-L3 already declare — the compositional subuniverse
+    --   — and the layer above it, if any, would be a collection over that.
+    --   The reasons above are about restating L0-L3 content, and L4 restates
+    --   none: it composes it.
+    --
+    -- Terminal state for self-derivation:
     --   All FRAME residuals from L0-L2 are discharged at L1-L3.
     --   The deriver's ==-cycle is FORM.
     --   Self-derivation is FORM.
     --   The universe verifies itself from □ without an external kernel.
     --
-    graduation-status: FORM (terminal)
-    -- The universe is closed.
+    --   This terminal state is about self-derivation and is not overturned by
+    --   L4. L4's own graduation records the one property it does not
+    --   discharge: the Godelian completeness of the compositional
+    --   subuniverse. See L4_compositional.hm Section VII.
+    --
+    --   NC-1: The self-derivation target is unchanged by the layer above.
+    --         L4 adds a collection over derivations; it does not discharge the
+    --         deriver's ==-cycle, and the target still reduces to it.
+    --   NC-2: The layer above introduces no new kernel axiom.
+    --         The reviewed assumption policy is sixty-six declarations and
+    --         stays sixty-six.
+    --   NC-3: No term from L4 appears in any L3 statement.
+    --         The layers are a chain, and the chain is measured downwards.
+    --
+    graduation-status: FORM
+    -- The universe is closed with respect to self-derivation.
 
 
 -- =============================================================================

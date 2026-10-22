@@ -139,7 +139,7 @@ def test_every_stated_census_length_is_the_length_of_the_census() -> None:
     containing them stayed true.
     """
     length = {index: len(record["rows"]) for index, record in censuses().items()}
-    assert sorted(length) == [0, 1, 2, 3], sorted(length)
+    assert sorted(length) == [0, 1, 2, 3, 4], sorted(length)
     assert all(count > 15 for count in length.values()), length
 
     claims: list[tuple[str, int, int, int]] = []
@@ -216,7 +216,7 @@ def test_no_further_layer_demotes_its_census_to_commentary() -> None:
     goes the same way --- and is written to stay green if `L2` is repaired.
     """
     record = censuses()
-    assert sorted(record) == [0, 1, 2, 3], sorted(record)
+    assert sorted(record) == [0, 1, 2, 3, 4], sorted(record)
     commentary = {index for index, one in record.items() if not one["carried"]}
     assert commentary <= COMMENTARY, (
         "a layer's census left the language: " + str(sorted(commentary)))

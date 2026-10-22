@@ -119,7 +119,7 @@ def test_every_row_another_layer_cites_is_a_row_that_layer_has() -> None:
     about a row that is described wrongly, it is a claim about a row.
     """
     rows = census_rows()
-    assert sorted(rows) == [0, 1, 2, 3], sorted(rows)
+    assert sorted(rows) == [0, 1, 2, 3, 4], sorted(rows)
     cited: list[tuple[str, int, int, int]] = []
     for path in list(layer_paths().values()) + lean_files():
         relative = path.relative_to(REPO).as_posix()
@@ -205,7 +205,7 @@ def test_the_other_census_parameters_agree_with_the_layers() -> None:
                     break
                 block.append(follow)
             conditions[index] = len(set(CONDITION.findall("\n".join(block))))
-    assert sorted(conditions) == [0, 1, 2, 3], sorted(conditions)
+    assert sorted(conditions) == [0, 1, 2, 3, 4], sorted(conditions)
 
     atomic: dict[int, set[int]] = {}
     wrong: list[str] = []
@@ -233,7 +233,7 @@ def test_the_other_census_parameters_agree_with_the_layers() -> None:
                                  f" the graduation of L{index} states"
                                  f" {conditions[index]} conditions")
     assert seen >= 20, seen
-    assert len(atomic) == 4, sorted(atomic)
+    assert len(atomic) == 5, sorted(atomic)
     split = {index: sorted(values) for index, values in atomic.items()
              if len(values) > 1}
     assert not split, "N_n_atomic stated two ways: " + str(split)
