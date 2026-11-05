@@ -98,21 +98,21 @@ def test_syntax_continuation_similarity():
     assert not QuadrilateralFiltration.syntax_similarity(f1, b1)
 
 
-def test_abstraction_equivalence_properties():
+def test_legacy_term_schema_equivalence_properties():
     t1 = FormTerm.f2f(FormTerm.ground())
     t2 = FormTerm.f2f(FormTerm.f2f(FormTerm.ground()))
     t3 = FormTerm.f2f(FormTerm.box(FormTerm.ground()))
 
-    # Reflexivity
+    # Reflexivity of the legacy schema relation, not path-level ~=.
     p_refl = QuadrilateralFiltration.abstraction_reflexive(t1)
     assert p_refl.verify()
     assert p_refl.lhs == t1 and p_refl.rhs == t1
 
-    # Off-branch: Syntax (~~) -> Abstraction (~=)
+    # Legacy off-branch schema translation.
     p_off = QuadrilateralFiltration.syntax_to_abstraction(t1, t2)
     assert p_off.verify()
 
-    # Symmetry
+    # Symmetry of the legacy schema relation.
     p_sym = QuadrilateralFiltration.abstraction_symmetric(p_off)
     assert p_sym.verify()
     assert p_sym.lhs == t2 and p_sym.rhs == t1

@@ -115,7 +115,7 @@ sources disagree, and also fails if a group is added and reported nowhere:
 
 | Process | Bound reports |
 | --- | --- |
-| `layer_consumption` | 871 exact dependency reports |
+| `layer_consumption` | 882 exact dependency reports |
 | `layered_derivation` | 186 exact dependency reports |
 | `full_model` | 98 exact dependency reports |
 | `record_machine` | 87 exact dependency reports |

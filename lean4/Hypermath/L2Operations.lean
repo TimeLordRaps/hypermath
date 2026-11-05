@@ -6,9 +6,12 @@
 --             compose, congruentPath, +, additionally, reflexion,
 --             orbit-reflexion-quotient.
 -- P_2 = 42.  N_2_atomic = 3 (DerivationPath, pathStep, pathGround).  G_2 = 4.
--- Source census raised 31 -> 39 on 2026-09-20 when `~=` (abstracted-path) was
--- back-propagated into L2_operations.hm. The eight new steps are steps 8, 26-31
--- and 38; six of them are mechanized in QuadrilateralFiltration, not here.
+-- The source census raised 31 -> 39 on 2026-09-20 when an earlier
+-- endpoint/quanta reading of `~=` was back-propagated into L2_operations.hm.
+-- The constructive implementation in QuadrilateralFiltration now uses the
+-- corrected claim-set reading: proper subset for abstraction, grounded set
+-- equality for congruence.  The source text remains a recorded input, not an
+-- authority that overrides the implemented distinction.
 -- Source: L2_operations.hm
 
 import Hypermath.L1Relations
@@ -68,8 +71,13 @@ axiom pathTrace : DerivationPath → Form
     Governed by axComposeAssoc, axComposeIdentity. -/
 axiom compose : DerivationPath → DerivationPath → DerivationPath
 
-/-- The =~-analog for DerivationPath: same substance regardless of intermediate steps.
-    congruentPath(p, q) iff same (start, end, pathTrace, quantification).
+/-- An opaque source parameter named `congruentPath`.
+
+    The clauses below do not determine its intended claim-set semantics because
+    opaque `DerivationPath` has no claim-node projection.  The constructive
+    implementation is `QuadrilateralFiltration.CongruentFromPath` over
+    evidence-carrying `DExpr`: both paths start at ground and visit the same
+    total set of claim nodes, regardless of route.
 
     Opaque, and only three of the 39 clauses mention it -- `axComposeAssoc`,
     `axComposeIdentity`, `axComposeNonempty` -- none of which relates
@@ -367,13 +375,16 @@ theorem commonWitnessesComeFromCommutativity :
 -- Steps 1-25, 32-37 and 39 are represented by the declarations above.
 -- The `~=` steps live in QuadrilateralFiltration (L2, imported downstream):
 --   step 8  relation(abstracted-path)          — AbstractedFrom, with `~=` notation
---   step 26 abstracted-path refl/symm          — abstractedRefl, abstractedSymm
---   step 27 congruent-path refines it          — congruentFromPathRefines
---   step 28 strictly weaker                    — abstractedNotCongruentAtCycle
+--   step 26 corrected relation laws            — abstractedIrrefl, abstractedAsymm,
+--                                                abstractedTrans
+--   step 27 grounded claim-set congruence       — CongruentFromPath
+--   step 28 the relations are distinct          — abstractedNotCongruentAtCycle,
+--                                                congruentFromPathNotAbstracted
 --   step 29 evaluates inside L2                — quantaAdditive (rfl, no FRAME)
 --   step 30 compose is a congruence for it     — DExpr.seq, retraceSeq
---   step 31 derives is abstraction tier        — derivesIsAbstractionOfDerivesIn (L1),
---                                                dExprToDerives, derivesLosesQuanta
+--   step 31 derives forgets quanta              — derivesIsAbstractionOfDerivesIn (L1),
+--                                                dExprToDerives, derivesLosesQuanta;
+--                                                this is not claim-subset `~=`
 --   step 38 close(abstracted-path), no FRAME   — AbstractedFrom is a def, not an axiom
 -- ============================================================================
 

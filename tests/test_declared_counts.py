@@ -4345,16 +4345,16 @@ def test_every_name_the_sources_cite_resolves_or_is_classified() -> None:
     """The guard above reads the documents. This reads the other prose.
 
     Every name check in this repository reads `docs/**/*.md` and `README.md`,
-    and `lean4/` carries 4,013 lines of comment prose, most of them inside doc
+    and `lean4/` carries 4,054 lines of comment prose, most of them inside doc
     comments, which are rendered as this project's API documentation and are
     the first thing a reader of the sources meets.
 
     That prose was not unread, and the first draft of this said it was. Five
     guards in `tests/test_discharge_pointers.py` reach into it, each keyed to a
     narrow trigger: a line carrying the word "discharge", which is 45 of the
-    4,013; a name qualified by one of this project's namespace roots; or the
+    4,054; a name qualified by one of this project's namespace roots; or the
     prose inside an admission's own docstring. Between them they reached 55 of
-    the names these comments cite. The other 254 were read by nothing, and
+    the names these comments cite. The other 256 were read by nothing, and
     a count of what is covered cannot see what is not --- the same floor that
     cannot see a leak, arriving here as a boundary between file types that no
     document states, so there was no claim to check and no failure to notice.
@@ -4369,7 +4369,7 @@ def test_every_name_the_sources_cite_resolves_or_is_classified() -> None:
     What this does *not* do is keep its own list of exceptions. The
     classification the documents needed --- withdrawn, superseded, another
     project's, a value, a binder --- turns out to be the classification this
-    prose needs, with not one entry added: of 334 names cited here, eight
+    prose needs, with not one entry added: of 336 names cited here, eight
     do not resolve and all eight are already written down. That is worth stating,
     because it is evidence the table is about the project rather than about the
     documents, and a second table would have been a second thing to keep true.

@@ -12,7 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Quadrilateral Filtration and Transitive Abstraction Layer (~=).
+"""Quadrilateral filtration and claim-set relations on derivation paths.
+
+``DerivationClaimPath`` is the Python mirror of the constructive Lean surface:
+claims are path nodes, congruence is grounded equality of total claim-sets, and
+abstraction is proper claim-set containment.  ``SatisfiableAbstractionEdge``
+adds the explicit model-relative check used by the rooted abstraction DAG.
 
 Formalizes the four-node commutative/re-entrant diagram:
 
@@ -38,7 +43,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, Callable
 
 
 class FiltrationTier(str, Enum):
@@ -117,6 +122,64 @@ class FormTerm:
 
 
 @dataclass(frozen=True)
+class DerivationClaimPath:
+    """An ordered derivation path whose nodes are its claims.
+
+    The tuple retains route order and repeated visits.  ``claim_set`` is the
+    path-independent observation used by the two relations: duplicates and
+    order are forgotten, but node identity is not.
+    """
+
+    nodes: tuple[FormTerm, ...]
+
+    def __post_init__(self) -> None:
+        if not self.nodes:
+            raise ValueError("a derivation claim path must contain its root claim")
+
+    @property
+    def root(self) -> FormTerm:
+        return self.nodes[0]
+
+    @property
+    def claim_set(self) -> frozenset[FormTerm]:
+        return frozenset(self.nodes)
+
+    def is_grounded(self) -> bool:
+        return self.root == FormTerm.ground()
+
+    def congruent_to(self, other: DerivationClaimPath) -> bool:
+        """Same ground and same total claims; route order may differ."""
+        return (
+            self.is_grounded()
+            and other.is_grounded()
+            and self.claim_set == other.claim_set
+        )
+
+    def abstracted_from(self, other: DerivationClaimPath) -> bool:
+        """Proper claim-subset; therefore irreflexive and asymmetric."""
+        return self.claim_set < other.claim_set
+
+    def is_satisfiable(self, satisfies: Callable[[FormTerm], bool]) -> bool:
+        """Every claim holds in an explicitly supplied semantics."""
+        return all(satisfies(claim) for claim in self.claim_set)
+
+
+@dataclass(frozen=True)
+class SatisfiableAbstractionEdge:
+    """One rooted edge in the model-relative abstraction DAG."""
+
+    source: DerivationClaimPath
+    target: DerivationClaimPath
+
+    def verify(self, satisfies: Callable[[FormTerm], bool]) -> bool:
+        return (
+            self.source.root == self.target.root
+            and self.source.abstracted_from(self.target)
+            and self.target.is_satisfiable(satisfies)
+        )
+
+
+@dataclass(frozen=True)
 class SubstanceWitness:
     """Certification that an abstract identity is physically or operationally realizable.
 
@@ -156,7 +219,12 @@ class SubstanceWitness:
 
 @dataclass(frozen=True)
 class AbstractionProof:
-    """Formal proof of transitive abstraction equivalence (lhs ~= rhs)."""
+    """Legacy term-schema proof, not the path-level ``~=`` relation.
+
+    This API is retained for compatibility with the original quadrilateral
+    prototype.  Its reflexive and symmetric rules describe schema equivalence;
+    claim-subset abstraction is represented by ``DerivationClaimPath``.
+    """
 
     lhs: FormTerm
     rhs: FormTerm
@@ -165,7 +233,7 @@ class AbstractionProof:
     premises: tuple[AbstractionProof, ...] = field(default_factory=tuple)
 
     def verify(self) -> bool:
-        """Verify the abstraction equivalence proof."""
+        """Verify the legacy term-schema proof."""
         if self.rule_name == "reflexive":
             return self.lhs == self.rhs
         if self.rule_name == "symmetric":
@@ -221,7 +289,7 @@ class SemanticEquivalence:
 
 
 class QuadrilateralFiltration:
-    """Engine executing the quadrilateral filtration and abstraction layer."""
+    """Legacy term-schema engine retained beside the claim-path relations."""
 
     @staticmethod
     def syntax_similarity(a: FormTerm, b: FormTerm) -> bool:
@@ -235,9 +303,9 @@ class QuadrilateralFiltration:
 
     @classmethod
     def syntax_to_abstraction(cls, a: FormTerm, b: FormTerm) -> AbstractionProof:
-        """Off-branch translation: Syntax (~~) -> Abstraction (~=).
+        """Legacy off-branch translation from syntax to schema equivalence.
 
-        Lifts continuation similarity into an abstract equivalence class.
+        This does not construct the path-level proper-subset relation ``~=``.
         """
         if not cls.syntax_similarity(a, b):
             raise ValueError(f"Terms {a} and {b} do not satisfy continuation syntax (~~)")
@@ -250,7 +318,7 @@ class QuadrilateralFiltration:
 
     @staticmethod
     def abstraction_reflexive(term: FormTerm) -> AbstractionProof:
-        """Reflexivity: forall x, x ~= x."""
+        """Reflexivity of the legacy term-schema relation."""
         return AbstractionProof(
             lhs=term,
             rhs=term,
@@ -260,7 +328,7 @@ class QuadrilateralFiltration:
 
     @staticmethod
     def abstraction_symmetric(proof: AbstractionProof) -> AbstractionProof:
-        """Symmetry: x ~= y implies y ~= x."""
+        """Symmetry of the legacy term-schema relation."""
         if not proof.verify():
             raise ValueError("Premise proof is not valid")
         return AbstractionProof(
@@ -317,11 +385,12 @@ class QuadrilateralFiltration:
 
 
 class AbstractionChain:
-    """Downstream compositionality: chaining transitive abstraction steps.
+    """Compatibility chain for the legacy transitive term-schema relation.
 
     Macro-lemmas and rewrites compose algebraically:
     (P0 ~= P1) o (P1 ~= P2) o ... o (Pn-1 ~= Pn) => (P0 ~= Pn)
-    without carrying intermediate operational run-time traces.
+    without carrying intermediate operational run-time traces.  It is not the
+    proper-subset DAG represented by ``DerivationClaimPath``.
     """
 
     def __init__(self, initial_term: FormTerm) -> None:

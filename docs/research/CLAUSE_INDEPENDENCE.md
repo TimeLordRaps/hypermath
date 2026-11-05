@@ -1730,12 +1730,12 @@ content, every one of the eighteen irredundant, and seventeen conditions on the
 other side of one triangle.
 
 One hundred and twenty-six guards hold the measurement.
-The suite defines three hundred and twenty-eight guards in all, and this roster
+The suite defines three hundred and thirty-three guards in all, and this roster
 names one hundred and twenty-six of them. Below stand forty-two entries;
 one hundred and two of the names here stand under one of them and twenty-four stand
-under none, named between entries instead. The two hundred and two guards
+under none, named between entries instead. The two hundred and seven guards
 this roster does not name at all are thirty-four in the thirteen files it does
-draw entries from and one hundred and sixty-eight in thirteen files it has never cited once. Which
+draw entries from and one hundred and seventy-three in fourteen files it has never cited once. Which
 of those belong here has not been decided. What is settled is that the answer
 cannot move quietly: the check behind the total had these numbers in hand and
 asked of each only whether it was large enough, which is true of every one of
