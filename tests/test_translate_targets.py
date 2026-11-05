@@ -1,5 +1,6 @@
 import os
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -77,6 +78,29 @@ def test_rendering_is_precedence_correct():
            "axiom a:\n    for-all x :: Form:\n        (p(x) or q(x)) and not p(x)\n")
     t = lean.emit(project.analyze([("f.hm", src)])).text
     assert "(p x ∨ q x) ∧ ¬ (p x)" in t
+
+
+def test_generated_lean_disables_implicit_binding_of_undeclared_names():
+    # Lean 4 binds an undeclared name as an implicit variable by default, so the broken
+    # fixture below compiled with exit 0 (OBSERVED on Lean 4.35.0). The header must switch that off.
+    t = lean.emit(proj()).text
+    assert "set_option autoImplicit false" in t
+
+
+@pytest.mark.parametrize("report,at,msg", [
+    ("Out.lean:8:52: error(lean.unknownIdentifier): Unknown identifier `nonsense`", 8,
+     "Unknown identifier `nonsense`"),
+    ("Out.lean:3:4: error: type mismatch", 3, "type mismatch"),
+])
+def test_lean_errors_are_attributed_in_both_reporting_formats(monkeypatch, report, at, msg):
+    # Lean 4.35 writes coded errors as `error(code): ...`. A parser that misses them leaves
+    # kernel_check with no attributable error, so a rejected entry is neither repaired nor demoted.
+    def fake_run(args, **kwargs):
+        return subprocess.CompletedProcess(args, 1, stdout=report + "\n", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    code, errs, _ = lean.run_lean("namespace Hypermath\nend Hypermath\n", "lean")
+    assert code == 1 and errs == [(at, msg)]
 
 
 @pytest.mark.skipif(not lean_bin(), reason="OPTIONAL_DEPENDENCY_ABSENT: HM_LEAN is unset")
