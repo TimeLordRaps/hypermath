@@ -17,11 +17,13 @@
 from .abstraction import (
     AbstractionChain,
     AbstractionProof,
+    DerivationClaimPath,
     FiltrationRetraceError,
     FiltrationTier,
     FormTerm,
     QuadrilateralFiltration,
     SemanticEquivalence,
+    SatisfiableAbstractionEdge,
     SubstanceWitness,
 )
 from .audit import run_audit
@@ -56,6 +58,7 @@ __all__ = [
     "AbstractionProof",
     "AccessiblePointedGraph",
     "ConstructiveMembership",
+    "DerivationClaimPath",
     "FiltrationRetraceError",
     "FiltrationTier",
     "FormTerm",
@@ -73,6 +76,7 @@ __all__ = [
     "QuadrilateralFiltration",
     "QuineAtom",
     "SemanticEquivalence",
+    "SatisfiableAbstractionEdge",
     "SubstanceWitness",
     "TrajectoryHomotopy",
     "TrajectoryStep",

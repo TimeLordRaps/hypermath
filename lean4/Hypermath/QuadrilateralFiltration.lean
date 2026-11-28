@@ -5,16 +5,15 @@
 --
 -- PLACEMENT.  Abstraction is an L2 path relation, not an L1 Form relation.
 -- The tier relations are declared on Forms at L1; only L2 lifts them to paths.
--- `~=` is defined to discard operational trace VOLUME, and volume
--- (quantification, L2_operations.hm:192) is not a first-class object until L2
--- introduces DerivationPath and quanta accounting.  Trace *levels* are L1
--- (trace-levels, L1_relations.hm VI); trace *volume* is L2.
+-- `~=` compares the claims visited by finite derivation expressions.  Claims
+-- are the Form-valued nodes on a path; order and multiplicity belong to the
+-- path, not to its claim-set.  Abstraction is strict claim-set containment.
 --
 -- `~=` IS NOT `=~`.  The two symbol pairs name different relations:
---     `=~`  congruent from  — (start, end, path-trace, quantification)
---     `~=`  abstracted from — (start, end, path-trace); quantification forgotten
--- `~=` is the tangent path around congruence by which grounded substance
--- reforms into a new semantics: forget the volume, re-quantify, retrace.
+--     `=~`  congruent from  — same ground and the same total claim-set
+--     `~=`  abstracted from — one claim-set is a proper subset of another
+-- Both relations discard path order.  Congruence changes only the route;
+-- abstraction changes which claims are present.
 --
 -- Author: Tyler Roost (The TimeLord)
 -- Repository: TimeLordRaps/hypermath/lean4/Hypermath/QuadrilateralFiltration.lean
@@ -85,54 +84,168 @@ theorem retraceSound {x y : Form} (e : DExpr x y) :
 -- §2  `~=` and `=~` on derivation expressions
 -- ============================================================================
 
-/-- **`~=` — abstracted from.**  Two derivation expressions are
-    abstraction-equivalent when they agree on (start, end, path-trace),
-    forgetting quantification.  In `DExpr` the trace floor is constant — every
-    `DStep` carries `Congruent` — so the endpoint index carries the whole
-    surviving invariant.  In the source's `DerivationPath`, whose steps carry
-    non-decreasing trace metadata at varying levels, path-trace would be a
-    third independent coordinate. -/
-def AbstractedFrom {x y x' y' : Form} (_ : DExpr x y) (_ : DExpr x' y') : Prop :=
-  x = x' ∧ y = y'
+/-- The **claims** made by a derivation expression: the Form-valued nodes along
+    its expanded path.  The first node is the indexed start; every later node is
+    the target of one recorded edge.  Thus a self-read at `x` claims `[x]`, and
+    a path `x -> y -> z` claims `[x, y, z]`.
+
+    Relations below read this list through `List.Subset`, so order and repeated
+    visits are forgotten while node identity is retained. -/
+def DExpr.claims {x y : Form} (e : DExpr x y) : List Form :=
+  x :: e.expand.edges.map Prod.snd
+
+/-- Non-strict containment of claim-sets.  This helper is reflexive; abstraction
+    itself is the strict part below. -/
+def ClaimsContained {x y x' y' : Form} (p : DExpr x y) (q : DExpr x' y') : Prop :=
+  p.claims ⊆ q.claims
+
+/-- Path-independent equality of total claim-sets, expressed without requiring
+    decidable equality on the opaque type `Form`. -/
+def SameClaims {x y x' y' : Form} (p : DExpr x y) (q : DExpr x' y') : Prop :=
+  ClaimsContained p q ∧ ClaimsContained q p
+
+/-- **`~=` — abstracted from.**  `p ~= q` means that `p`'s claims are a proper
+    subset of `q`'s claims.  The route and multiplicity do not matter; the
+    information content does.  Proper containment makes abstraction
+    irreflexive, asymmetric and transitive, matching its direction in the
+    abstraction DAG. -/
+def AbstractedFrom {x y x' y' : Form} (p : DExpr x y) (q : DExpr x' y') : Prop :=
+  ClaimsContained p q ∧ ¬ ClaimsContained q p
 
 @[inherit_doc] scoped infix:50 " ~= " => AbstractedFrom
 
-/-- **`=~` — congruent from**, at the path level: the same schema *including*
-    quantification.  Named rather than notated, because `=~` already denotes
-    `Congruent` on Forms and these are relations on different objects. -/
+/-- **`=~` — congruent from.**  Two derivation expressions are congruent when
+    both start from `ground` and claim the same total set of Forms.  Their paths
+    through those claims may differ.  Named rather than notated because `=~`
+    already denotes `Congruent` on Forms and these are relations on different
+    objects. -/
 def CongruentFromPath {x y x' y' : Form} (p : DExpr x y) (q : DExpr x' y') : Prop :=
-  x = x' ∧ y = y' ∧ DExpr.quanta p = DExpr.quanta q
+  x = ground ∧ x' = ground ∧ SameClaims p q
 
-/-- `~=` is reflexive. -/
-theorem abstractedRefl {x y : Form} (e : DExpr x y) : e ~= e := ⟨rfl, rfl⟩
+/-- Congruence is reflexive on grounded derivations. -/
+theorem congruentFromPathRefl {y : Form} (p : DExpr ground y) :
+    CongruentFromPath p p :=
+  ⟨rfl, rfl, List.Subset.refl _, List.Subset.refl _⟩
 
-/-- `~=` is symmetric. -/
-theorem abstractedSymm {x y x' y' : Form} {p : DExpr x y} {q : DExpr x' y'} :
-    (p ~= q) → (q ~= p) :=
-  fun h => ⟨h.1.symm, h.2.symm⟩
+/-- Congruence is symmetric. -/
+theorem congruentFromPathSymm {x y x' y' : Form}
+    {p : DExpr x y} {q : DExpr x' y'} :
+    CongruentFromPath p q → CongruentFromPath q p :=
+  fun h => ⟨h.2.1, h.1, h.2.2.2, h.2.2.1⟩
 
-/-- `~=` is strictly transitive, unlike continuation similarity `~~`.
-    Research note 3.1, now holding by construction rather than by stipulation. -/
+/-- Congruence is transitive: grounded claim-set equality chains. -/
+theorem congruentFromPathTrans {a b c d e f : Form}
+    {p : DExpr a b} {q : DExpr c d} {r : DExpr e f} :
+    CongruentFromPath p q → CongruentFromPath q r →
+      CongruentFromPath p r :=
+  fun hpq hqr =>
+    ⟨hpq.1, hqr.2.1,
+      List.Subset.trans hpq.2.2.1 hqr.2.2.1,
+      List.Subset.trans hqr.2.2.2 hpq.2.2.2⟩
+
+/-- `~=` is irreflexive: abstraction must add or remove at least one claim. -/
+theorem abstractedIrrefl {x y : Form} (e : DExpr x y) : ¬ (e ~= e) :=
+  fun h => h.2 (List.Subset.refl _)
+
+/-- `~=` is transitive: subsumption chains.  Unlike continuation similarity
+    `~~`, which is not transitive; the abstraction layer is. -/
 theorem abstractedTrans {a b c d e f : Form}
     {p : DExpr a b} {q : DExpr c d} {r : DExpr e f} :
     (p ~= q) → (q ~= r) → (p ~= r) :=
-  fun h1 h2 => ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
+  fun h1 h2 =>
+    ⟨List.Subset.trans h1.1 h2.1,
+      fun h31 => h1.2 (List.Subset.trans h2.1 h31)⟩
 
-/-- `=~` refines `~=`: congruence carries quantification, abstraction forgets it. -/
-theorem congruentFromPathRefines {x y x' y' : Form}
+/-- Abstraction is asymmetric, hence in particular not symmetric. -/
+theorem abstractedAsymm {x y x' y' : Form}
     {p : DExpr x y} {q : DExpr x' y'} :
-    CongruentFromPath p q → (p ~= q) :=
-  fun h => ⟨h.1, h.2.1⟩
+    (p ~= q) → ¬ (q ~= p) :=
+  fun hpq hqp => hpq.2 hqp.1
 
-/-- The refinement is strict exactly where there is a cycle: a self-read and a
-    round trip are abstraction-equivalent but not congruent.  This is the same
-    structure the deriver cycle demands. -/
-theorem abstractedNotCongruentAtCycle {x y : Form}
-    (out : DStep x y) (back : DStep y x) :
-    (TraceExpr.self x ~= TraceExpr.atom (Trace.cons out (Trace.cons back (Trace.nil x)))) ∧
-    ¬ CongruentFromPath (TraceExpr.self x)
-        (TraceExpr.atom (Trace.cons out (Trace.cons back (Trace.nil x)))) :=
-  ⟨⟨rfl, rfl⟩, fun h => Nat.noConfusion h.2.2⟩
+/-- Congruence and abstraction are distinct: equal claim-sets cannot stand in
+    the proper-subset relation. -/
+theorem congruentFromPathNotAbstracted {x y x' y' : Form}
+    {p : DExpr x y} {q : DExpr x' y'} :
+    CongruentFromPath p q → ¬ (p ~= q) :=
+  fun hCong hAbs => hAbs.2 hCong.2.2.2
+
+-- ----------------------------------------------------------------------------
+-- Satisfiable, rooted abstraction DAG
+-- ----------------------------------------------------------------------------
+
+/-- A model-relative reading of a claim-set.  Hypermath's native `Form` is
+    opaque and carries no built-in truth predicate, so satisfiability is an
+    explicit parameter rather than a fabricated bridge from
+    `GroundDerivation.Formula.holds`. -/
+def DExpr.ClaimsSatisfiable (satisfies : Form → Prop) {x y : Form}
+    (e : DExpr x y) : Prop :=
+  ∀ {claim : Form}, claim ∈ e.claims → satisfies claim
+
+/-- An edge of the derivation DAG of abstractions: both expressions have the
+    same root, the source claim-set is a proper subset of the target claim-set,
+    and the target claim-set is satisfiable in the supplied semantics. -/
+def SatisfiableAbstractionEdge (satisfies : Form → Prop)
+    {x y x' y' : Form} (p : DExpr x y) (q : DExpr x' y') : Prop :=
+  x = x' ∧ q.ClaimsSatisfiable satisfies ∧ p ~= q
+
+/-- Satisfiability descends along claim-set containment. -/
+theorem claimsSatisfiableOfContained (satisfies : Form → Prop)
+    {x y x' y' : Form} {p : DExpr x y} {q : DExpr x' y'}
+    (contained : ClaimsContained p q) (hq : q.ClaimsSatisfiable satisfies) :
+    p.ClaimsSatisfiable satisfies := by
+  intro claim hClaim
+  exact hq (contained hClaim)
+
+/-- A satisfiable abstraction edge also makes its smaller source satisfiable. -/
+theorem satisfiableAbstractionSource (satisfies : Form → Prop)
+    {x y x' y' : Form} {p : DExpr x y} {q : DExpr x' y'}
+    (edge : SatisfiableAbstractionEdge satisfies p q) :
+    p.ClaimsSatisfiable satisfies :=
+  claimsSatisfiableOfContained satisfies edge.2.2.1 edge.2.1
+
+/-- Proper containment excludes self-loops in the satisfiable abstraction DAG. -/
+theorem satisfiableAbstractionEdgeIrrefl (satisfies : Form → Prop)
+    {x y : Form} (p : DExpr x y) :
+    ¬ SatisfiableAbstractionEdge satisfies p p :=
+  fun edge => abstractedIrrefl p edge.2.2
+
+/-- Root equality, satisfiability and proper containment compose, so the
+    model-relative abstraction graph is transitively closed. -/
+theorem satisfiableAbstractionEdgeTrans (satisfies : Form → Prop)
+    {a b c d e f : Form}
+    {p : DExpr a b} {q : DExpr c d} {r : DExpr e f} :
+    SatisfiableAbstractionEdge satisfies p q →
+      SatisfiableAbstractionEdge satisfies q r →
+        SatisfiableAbstractionEdge satisfies p r :=
+  fun hpq hqr =>
+    ⟨hpq.1.trans hqr.1, hqr.2.1, abstractedTrans hpq.2.2 hqr.2.2⟩
+
+/-- A non-degenerate cycle witnesses the distinction.  The self-read claims
+    only `ground`; the round trip additionally claims `y`.  The former is
+    therefore abstracted from the latter, while the two are not congruent. -/
+theorem abstractedNotCongruentAtCycle {y : Form} (hgy : ground ≠ y)
+    (out : DStep ground y) (back : DStep y ground) :
+    (TraceExpr.self ground ~=
+      TraceExpr.atom (Trace.cons out (Trace.cons back (Trace.nil ground)))) ∧
+    ¬ CongruentFromPath (TraceExpr.self ground)
+        (TraceExpr.atom (Trace.cons out (Trace.cons back (Trace.nil ground)))) := by
+  refine ⟨?_, ?_⟩
+  · refine ⟨?_, ?_⟩
+    · intro claim hClaim
+      simp [DExpr.claims, TraceExpr.expand, Trace.edges] at hClaim ⊢
+      exact Or.inl hClaim
+    · intro hReverse
+      have hy : y ∈ DExpr.claims
+          (TraceExpr.atom (Trace.cons out (Trace.cons back (Trace.nil ground)))) := by
+        simp [DExpr.claims, TraceExpr.expand, Trace.edges]
+      have := hReverse hy
+      simp [DExpr.claims, TraceExpr.expand, Trace.edges, hgy.symm] at this
+  · intro h
+    have hy : y ∈ DExpr.claims
+        (TraceExpr.atom (Trace.cons out (Trace.cons back (Trace.nil ground)))) := by
+      simp [DExpr.claims, TraceExpr.expand, Trace.edges]
+    have := h.2.2.2 hy
+    simp [DExpr.claims, TraceExpr.expand, Trace.edges, hgy.symm] at this
 
 -- ============================================================================
 -- §3  Compositionality at the abstraction surface
@@ -169,13 +282,27 @@ theorem retraceAssoc {w x y z : Form}
     Trace.compose (Trace.compose a b) c = Trace.compose a (Trace.compose b c) :=
   Trace.compose_assoc a b c
 
-/-- Downstream compositionality, research note 3.2: abstract rewrites compose
-    algebraically without carrying intermediate operational traces, and
-    re-association is invisible at the abstraction surface. -/
-theorem compositionalityChain3 {a b c d : Form}
-    (p : DExpr a b) (q : DExpr b c) (r : DExpr c d) :
-    DExpr.seq (DExpr.seq p q) r ~= DExpr.seq p (DExpr.seq q r) :=
-  ⟨rfl, rfl⟩
+/-- Re-association changes the syntax tree of a grounded derivation but not its
+    root or total claim-set, so the two routes are congruent, not abstracted. -/
+theorem compositionalityChain3 {b c d : Form}
+    (p : DExpr ground b) (q : DExpr b c) (r : DExpr c d) :
+    CongruentFromPath (DExpr.seq (DExpr.seq p q) r)
+      (DExpr.seq p (DExpr.seq q r)) := by
+  refine ⟨rfl, rfl, ?_, ?_⟩
+  · intro claim hClaim
+    change claim ∈ ground ::
+      (Trace.edges (Trace.compose (Trace.compose p.expand q.expand) r.expand)).map Prod.snd at hClaim
+    change claim ∈ ground ::
+      (Trace.edges (Trace.compose p.expand (Trace.compose q.expand r.expand))).map Prod.snd
+    rw [Trace.compose_assoc] at hClaim
+    exact hClaim
+  · intro claim hClaim
+    change claim ∈ ground ::
+      (Trace.edges (Trace.compose p.expand (Trace.compose q.expand r.expand))).map Prod.snd at hClaim
+    change claim ∈ ground ::
+      (Trace.edges (Trace.compose (Trace.compose p.expand q.expand) r.expand)).map Prod.snd
+    rw [Trace.compose_assoc]
+    exact hClaim
 
 /-- Re-association is invisible to the quanta observation as well. -/
 theorem compositionalityChain3Quanta {a b c d : Form}
@@ -257,30 +384,30 @@ def instantiateMetamathTheorem (W : Realizer) (thm : MetamathAssertion) :
   (realize W thm.deduction).map DExpr.retrace
 
 -- ============================================================================
--- §4b  Orbit-reflexion factors through `~=`
+-- §4b  Orbit-reflexion forgets quanta
 -- ============================================================================
 
-/-- Source orbit-reflexion (`L2_operations.hm`: `D[x][z] =~ D[y][z]`): D-entries
-    compared at congruence, i.e. endpoints AND quanta. -/
-def CongruentProfile (x y : Form) : Prop :=
+/-- A quanta-indexed reachability profile.  This is a historical observation
+    used by source orbit-reflexion; it is not `CongruentFromPath`, whose content
+    is grounded equality of total claim-sets. -/
+def QuantifiedReachabilityProfile (x y : Form) : Prop :=
   ∀ (z : Form) (n : Nat),
     (∃ p : DEntry x z, Trace.length p = n) ↔ (∃ q : DEntry y z, Trace.length q = n)
 
-/-- The `~=` profile: endpoints only, quanta forgotten. -/
-def AbstractionProfile (x y : Form) : Prop :=
+/-- The corresponding reachability profile after quanta are forgotten.  This
+    projection is not the claim-subset relation `~=`. -/
+def ReachabilityProfile (x y : Form) : Prop :=
   ∀ z : Form, Nonempty (DEntry x z) ↔ Nonempty (DEntry y z)
 
-/-- `orbitReflexionQuotient`'s hypothesis IS the `~=` profile, definitionally.
-    The L2 translation already performed the abstraction — it dropped the quanta
-    coordinate the source demanded — which is why the source's `=~`-class proof
-    does not transfer to it. -/
-theorem orbitReflexionHypothesisIsAbstraction (x y : Form) :
-    AbstractionProfile x y ↔ (∀ z : Form, D x z ↔ D y z) := Iff.rfl
+/-- `orbitReflexionQuotient`'s hypothesis is the unquantified reachability
+    profile, definitionally. -/
+theorem orbitReflexionHypothesisIsReachabilityProfile (x y : Form) :
+    ReachabilityProfile x y ↔ (∀ z : Form, D x z ↔ D y z) := Iff.rfl
 
-/-- Orbit-reflexion factors through abstraction: the source's `=~` profile
-    refines the `~=` profile. -/
-theorem congruentProfileFactorsThroughAbstraction (x y : Form) :
-    CongruentProfile x y → AbstractionProfile x y := by
+/-- Forgetting the quanta coordinate maps a quantified reachability profile to
+    an unquantified one. -/
+theorem quantifiedProfileForgetsToReachability (x y : Form) :
+    QuantifiedReachabilityProfile x y → ReachabilityProfile x y := by
   intro h z
   constructor
   · intro hx
@@ -293,8 +420,7 @@ theorem congruentProfileFactorsThroughAbstraction (x y : Form) :
     exact ⟨p⟩
 
 -- ============================================================================
--- §4c  `derives` sits at the abstraction tier
--- The retiering of L1 §IV.a, stated against the `~=` surface that defines it.
+-- §4c  `derives` is a quanta-forgetting projection
 -- ============================================================================
 
 /-- **The bridge from the quanta-carrying surface to `derives`.**  A derivation
@@ -317,23 +443,17 @@ theorem dExprToDerives {x y : Form} (e : DExpr x y) (hy : Substance y) :
 
 /-- **The map is not injective on quanta.**  Two expressions of different quanta
     over the same endpoints produce the same `Derives` fact, so the passage
-    admits no inverse: `derives` is genuinely forgetful.  That is what places it
-    at `~=` (abstracted from) rather than `=~` (congruent from). -/
+    admits no inverse.  This is a quanta-forgetting projection; it is separate
+    from the claim-subset relation `~=` defined above. -/
 theorem derivesLosesQuanta {x y : Form} (e f : DExpr x y) (hy : Substance y) :
     dExprToDerives e hy = dExprToDerives f hy :=
   rfl
 
-/-- The abstraction relation `~=` is exactly the indistinguishability that
-    `derives` imposes: `~=` agrees on endpoints and forgets quanta, and
-    `Derives` reads only endpoints.  Two `~=`-related expressions therefore
-    carry the same `Derives` fact, whatever their quanta. -/
-theorem abstractedFromAgreesOnDerives {x y x' y' : Form}
-    (e : DExpr x y) (f : DExpr x' y') (hab : e ~= f)
-    (hy : Substance y) : Derives x' y' := by
-  obtain ⟨hx, hyy⟩ := hab
-  subst hx
-  subst hyy
-  exact dExprToDerives e hy
+/- Claim-set containment does not identify endpoints: two paths can visit the
+same Forms and finish at different nodes.  Consequently no theorem transports
+`Derives x y` across `~=`.  A satisfiability semantics capable of selecting DAG
+roots must be supplied explicitly; the native `Form` type has no such predicate.
+-/
 
 -- ============================================================================
 -- §5  Terminal Self-Derivation: Cyclical Completion of the Hyperkernel

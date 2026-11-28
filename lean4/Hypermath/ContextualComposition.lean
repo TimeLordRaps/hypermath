@@ -93,7 +93,8 @@ theorem lifted_check (count : Nat) (first second : Evidence) :
     LayeredDerivation.check (0 + count) (iterateLift count 0 (compose first second))
         [(compose first second).2] =
       (GroundDerivation.check first.1 first.2 && GroundDerivation.check second.1 second.2) := by
-  rw [LayeredDerivation.check_iterateLift, base_check, check_compose]
+  have h := LayeredDerivation.check_iterateLift count 0 (compose first second) [(compose first second).2]
+  rw [h, base_check, check_compose]
 
 /-- Recover the submitted premise records and claims, without flattening them. -/
 theorem lifted_recovery (count : Nat) (first second : Evidence) :

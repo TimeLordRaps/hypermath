@@ -233,11 +233,10 @@ axiom closeSemanticsOpaque :
 
 /-- derives(x, y) closes to: ∃ finite n, f2f^n(x) =~ y. FORM. Step 28.
 
-    **Tier: abstraction (`~=`, abstracted from), not congruence (`=~`, congruent
-    from).** Each witness lands at `=~`, but the existential discards n, and
-    discarding the quanta coordinate is the defining move of `~=`. `derives`
-    therefore ranges over `~=`-classes of `DerivesIn` witnesses (L1Relations
-    §IV.a). See `QuadrilateralFiltration` §4c. -/
+    The existential forgets the quanta witness `n`.  This is a genuine
+    forgetful projection, but it is not the path relation `~=`: that relation
+    compares proper subsets of Form-valued claim nodes.  See
+    `QuadrilateralFiltration` §2 and §4c. -/
 axiom closeDerivesOpaque :
     ∀ x y : Form, Derives x y ↔ ∃ n : Nat, Nat.repeat f2f n x =~ y
 

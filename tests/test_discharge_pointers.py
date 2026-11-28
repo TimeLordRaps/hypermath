@@ -94,7 +94,14 @@ def _strip_blocks(text: str) -> str:
 
 
 def _lean_files() -> list[Path]:
-    return sorted(LEAN.rglob("*.lean"))
+    """The Lean sources of this repository, and no other checkout's.
+
+    A versioned dependency is materialized under `.lake/packages`, so a plain
+    recursive walk would read the dependency's declarations as this project's
+    own and report their names as duplicates.
+    """
+    return sorted(path for path in LEAN.rglob("*.lean")
+                  if "packages" not in path.relative_to(LEAN).parts)
 
 
 class Source:

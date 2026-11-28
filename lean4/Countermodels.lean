@@ -1615,21 +1615,21 @@ theorem ext_none_unreached : ¬ Reach extGround extStep extSimilar none := by
   rw [ext_repeat] at h
   rcases h with h | h
   · exact h rfl
-  · exact Option.noConfusion h
+  · exact Option.noConfusion rfl (heq_of_eq h)
 
 theorem ext_reach_some (n : Nat) : Reach extGround extStep extSimilar (some n) :=
-  ⟨n + 1, by rw [ext_repeat]; exact Or.inl (fun h => Option.noConfusion h)⟩
+  ⟨n + 1, by rw [ext_repeat]; exact Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))⟩
 
 theorem ext_conditions :
     Conditions extGround extStep extSimilar extDiagonal extDiagonal where
   simIntoCong := fun _ _ h => h
   congIntoSim := fun _ _ h => Or.inl h.2
   imageSimilar := fun x => match x with
-    | some _ => Or.inl (fun h => Option.noConfusion h)
+    | some _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))
     | none => Or.inr rfl
-  imageSimilarToGround := fun _ => Or.inl (fun h => Option.noConfusion h)
+  imageSimilarToGround := fun _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))
   doubleImageSimilar := fun x => match x with
-    | some _ => Or.inl (fun h => Option.noConfusion h)
+    | some _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))
     | none => Or.inr rfl
   imageNotSimulatingGround := by
     rintro (_ | n) ⟨e, -⟩ <;> simp [extStep, extGround] at e
@@ -1671,7 +1671,7 @@ theorem congruent_reflexivity_needs_an_unreached_point :
       ¬ (∀ x, extDiagonal x x) :=
   ⟨prefixAxioms_of_conditions ext_conditions,
     fun x => match x with
-      | some _ => Or.inl (fun h => Option.noConfusion h)
+      | some _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))
       | none => Or.inr rfl,
     fun refl => (refl none).2 rfl⟩
 
@@ -1753,19 +1753,19 @@ theorem five_hold_without_chainIsCofinal :
       ∀ x, extStep x ≠ extGround) ∧
     ¬ ∀ x, Reach extGround extStep extSimilar x :=
   ⟨⟨fun x => match x with
-      | some _ => Or.inl (fun h => Option.noConfusion h)
+      | some _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))
       | none => Or.inr rfl,
     fun x => match x with
-      | some _ => Or.inl (fun h => Option.noConfusion h)
+      | some _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))
       | none => Or.inr rfl,
-    fun _ => Or.inl (fun h => Option.noConfusion h),
+    fun _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h)),
     fun x => match x with
-      | some _ => Or.inl (fun h => Option.noConfusion h)
+      | some _ => Or.inl (fun h => Option.noConfusion rfl (heq_of_eq h))
       | none => Or.inr rfl,
     fun x => by
       cases x with
       | some n => intro h; exact Nat.succ_ne_zero n (Option.some.inj h)
-      | none => intro h; exact Option.noConfusion h⟩,
+      | none => intro h; exact Option.noConfusion rfl (heq_of_eq h)⟩,
    fun reaches => ext_none_unreached (reaches none)⟩
 
 /-! #### Each of the six is needed
@@ -3169,7 +3169,7 @@ theorem transfinite_conditions_hold :
   limitAbsorbsTheChain _ _ := ⟨0, trivial⟩
   limitNotSimulatedFinitely n := by
     rw [ext_repeat]
-    exact fun h => Option.noConfusion h
+    exact fun h => Option.noConfusion rfl (heq_of_eq h)
   succEscapes x := ⟨⟨0, trivial⟩, succ_moves x⟩
 
 /-- All nineteen conditions at once, on one carrier. -/
@@ -3881,7 +3881,7 @@ theorem eq_into_similar (x y : Extended) (h : C x y) : extSimilar x y := by
   subst h
   cases x with
   | none => exact Or.inr rfl
-  | some n => exact Or.inl (fun k => Option.noConfusion k)
+  | some n => exact Or.inl (fun k => Option.noConfusion rfl (heq_of_eq k))
 
 theorem seven_hold_and_the_congruent_diagonal_fails :
     SimIntoCong C extDiagonal ∧ CongIntoSim extSimilar C ∧
@@ -5308,7 +5308,7 @@ theorem eighteen_hold_and_the_limit_does_not_absorb_the_chain :
       ¬ LimitAbsorbsTheChain extGround extStep C none :=
   ⟨conditions, operation_conditions, compose_conditions_are_always_available,
    ⟨extGround, trivial⟩, ⟨extGround, trivial⟩,
-   fun n => by rw [ext_repeat]; exact fun h => Option.noConfusion h,
+   fun n => by rw [ext_repeat]; exact fun h => Option.noConfusion rfl (heq_of_eq h),
    fun x => ⟨⟨0, by cases x <;> simp [Nat.repeat, C, succ]⟩, succ_moves x⟩,
    fun h => limit_does_not_derive_the_ground
      (h extGround (fun n => ⟨0, by simp [Nat.repeat, ext_repeat, C]⟩))⟩

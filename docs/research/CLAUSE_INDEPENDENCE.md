@@ -1729,13 +1729,13 @@ So the reduction is finished. Thirty-nine clauses, eighteen of them carrying the
 content, every one of the eighteen irredundant, and seventeen conditions on the
 other side of one triangle.
 
-One hundred and thirteen guards hold the measurement.
-The suite defines three hundred and fifteen guards in all, and this roster
-names one hundred and thirteen of them. Below stand forty-one entries;
-eighty-nine of the names here stand under one of them and twenty-four stand
-under none, named between entries instead. The two hundred and two guards
-this roster does not name at all are thirty-four in the twelve files it does
-draw entries from and one hundred and sixty-eight in thirteen files it has never cited once. Which
+One hundred and twenty-six guards hold the measurement.
+The suite defines three hundred and thirty-five guards in all, and this roster
+names one hundred and twenty-six of them. Below stand forty-two entries;
+one hundred and two of the names here stand under one of them and twenty-four stand
+under none, named between entries instead. The two hundred and nine guards
+this roster does not name at all are thirty-four in the thirteen files it does
+draw entries from and one hundred and seventy-five in fourteen files it has never cited once. Which
 of those belong here has not been decided. What is settled is that the answer
 cannot move quietly: the check behind the total had these numbers in hand and
 asked of each only whether it was large enough, which is true of every one of
@@ -3183,6 +3183,54 @@ honest, which makes the ordinary repair --- widen the reader --- the move that
 would have opened the hole. So the rule is not about that reader: no name in
 these files is bound at module level twice, and a reader can be known by
 reading it.
+
+Thirteen hold the toolchain's own reporting.
+The Lean 4.35.0 migration changed three things about what the kernel
+*reports*, and each one broke a parser in this package. The library still
+compiled and the proof gate still passed; what broke was the audit's own
+reading of the kernel's output, and it broke silently, because a parser that
+fails to read a record and a parser that reads it wrongly look the same from
+the outside.
+
+`test_the_printer_attribute_prefix_is_stripped_from_a_theorem` and
+`test_a_backward_defeq_attribute_is_also_stripped` hold the first. Lean 4.35
+tags a theorem whose proof is syntactically `rfl` with the builtin
+`@[defeq]` attribute, and its printer emits that attribute ahead of the
+declaration. The attribute records how a theorem may be used by `dsimp`;
+it says nothing about the theorem's statement, its name, or its kind, and
+the reviewed baseline records statements.
+`test_a_reviewed_attribute_on_a_definition_is_kept` holds the other side of
+that line: a reviewed `@[reducible]` on a definition is part of the
+baseline, is compared verbatim, and must survive the stripping.
+`test_a_declaration_without_an_attribute_is_untouched` holds the case where
+there was never an attribute to strip.
+
+`test_a_dependency_record_is_read_when_the_axiom_list_wraps_across_lines` and
+`test_a_dependency_record_is_read_when_the_axiom_list_is_on_one_line` hold
+the second. Lean 4.14 printed a long axiom list one axiom per line and 4.35
+prints it on one line; a reader written for one reads the other as a
+malformed record.
+`test_a_record_that_depends_on_no_axiom_is_still_read` holds the third
+shape, and `test_a_malformed_dependency_record_is_refused` holds the line
+that matters most: a list with a doubled comma is refused rather than read
+as a shorter axiom set, which is the same weakening in a different dress.
+
+`test_the_countermodel_uses_the_two_argument_no_confusion_form`,
+`test_the_no_confusion_form_used_is_the_two_argument_one` and
+`test_no_other_option_no_confusion_call_survives` hold the third. Lean 4.35
+gave `Option.noConfusion` a carrier equality and a heterogeneous equality to
+take, and removed the one-argument form; fourteen call sites had to be
+rewritten, and the rewrite is a shape the guards can read rather than a
+claim that it happened.
+
+`test_the_reviewed_axiom_allowance_is_unchanged_by_the_migration` and
+`test_the_dependency_target_set_is_still_complete` hold what the migration
+was not allowed to touch. It added a theorem, a definition and a
+dependency, and it re-recorded what the kernel reports about statements
+that had not changed. It did not add an assumption, and it did not drop a
+dependency target: the allowance is still sixty-six axioms and the
+dependency set is still eighty-six, because a version bump is not a licence
+to widen what the repository is allowed to assume.
 
 ### The last joint: from names to statements
 

@@ -7,11 +7,10 @@
 -- derivation-path composition (compose). All operations stay within the ~~ class.
 --
 -- Layer 2 also introduces the first relation that is not a lift of an L1 relation:
--- abstracted-path (~=). Tier relations are declared on Forms at L1; only L2 lifts
--- them to paths, so there is nothing to abstract over until DerivationPath and
--- quanta exist. Trace LEVELS are L1 content; trace VOLUME is L2 content. ~= is the
--- path quotient that forgets volume, and it is not =~ read backwards --- see
--- Section V.
+-- abstracted-path (~=). Tier relations are declared on Forms at L1; only L2 has
+-- paths whose Form-valued claim nodes can be compared. ~= is proper containment
+-- of claim-sets. It is not =~ read backwards: congruence keeps the same total
+-- claims and changes only the route --- see Section V.
 --
 -- Layer boundary: no term from L3 (ordinatics) or above appears in any statement here.
 --   L1 terms in scope: all primitives, relations, executive opaques, trace-levels.
@@ -23,10 +22,11 @@
 --     simulation-pair-exists — still FRAME. Non-trivial == pair requires
 --       both L2 compose AND L3 ordinal continuation. Discharge deferred.
 --     deriver ==-cycle content — FRAME (L3, carried forward).
---     congruent-path internals — FRAME (L3). Schema closed at L2 via quantification/trajectory.
---     abstracted-path — NO FRAME residual. ~= drops exactly the quantification
---       coordinate that carries congruent-path's FRAME, so its schema evaluates
---       entirely inside L2. This is the reason abstraction buys compositionality.
+--     congruent-path internals — claim-set schema is constructive on DExpr;
+--       opaque DerivationPath still lacks a claim-node projection.
+--     abstracted-path — NO FRAME residual. ~= compares finite claim-sets and
+--       evaluates entirely inside L2. Satisfiability is an explicit model-relative
+--       predicate on those claims, not an undeclared truth oracle.
 --   P_2 = 42. N_2_atomic = 3 (DerivationPath, step, path-ground).
 --   G_2 = 4 (graduation NCs for L2 -> L3).
 --
@@ -221,8 +221,8 @@ close path-trace in trajectory-language as FORM:
     step 2: the DerivationPath primitive requires r_{i+1} >= r_i, so the sequence
             of levels along a path is non-decreasing and its minimum is the level
             of its FIRST step. This is the same invariant, and the same reading of
-            it, that derive compose-is-a-congruence-for-abstracted-path already
-            uses at its step 2 — where it is relied upon as established. FORM.
+            it, that earlier path-trace discussions used. The corrected claim-set
+            relations do not depend on this minimum-selection fact. FORM.
     step 3: therefore path-trace selects r_0 off the record. Selection is not
             arithmetic: no level is added, compared pairwise, or evaluated. The
             FRAME recorded at Section II against "trace-level comparison
@@ -289,131 +289,88 @@ close path-length in quantification-language as FORM:
     -- rather than dropped, because this close is what makes it a residual OF a
     -- close rather than of a bare opaque.
 
-close congruent-path in quantification-language as FORM:
-    -- Two DerivationPaths p and q are congruent-path when the four-tuple
-    -- (start-Form, end-Form, path-trace, quantification-result) is identical.
-    -- This is the =~-analog for paths: same substance regardless of intermediate steps.
+close congruent-path in claim-set-language as FORM:
+    -- Two DerivationPaths p and q are congruent-path when both start at ground
+    -- and visit the same total set of Form-valued claim nodes. The traversal
+    -- order and repeated visits may differ. Nothing is removed or added.
     --
     -- Machinery used (all L2-available):
-    --   path-trace(p)       :: DerivationPath -> Form — minimum trace-level across all steps.
-    --   quantification(p)   :: DerivationPath -> Form — total quanta-count of path p.
-    --     (quanta = the minimal trace-level-change unit; quanta.txt term_formation)
-    --     quantification(path-ground)           = ground  (zero quanta)
-    --     quantification(step(x)(y)) at ==       = ground  (trace preserved, no quanta spent)
-    --     quantification(step(x)(y)) at ~~       = apply(ground) (one quanta spent)
-    --   minimum-quanta trajectory (trajectory.txt §7): the path achieving a trace-level target
-    --     with the fewest quanta. congruent-path equivalence classes ARE trajectory-classes:
-    --     all paths with the same (start, end, trace-floor, quanta-count) are the same trajectory.
+    --   path-claims(p) :: finite set of Form — the nodes visited by p, including
+    --     its root and endpoint. It is read from the DerivationPath record.
+    --   path-ground supplies the required common root.
     --
     -- Formal schema:
     --   congruent-path(p, q) :=
-    --     similar(start(p), start(q))                   -- (1) same start-Form at ~~
-    --     and similar(end(p), end(q))                   -- (2) same end-Form at ~~
-    --     and similar(path-trace(p), path-trace(q))     -- (3) same trace-floor
-    --     and similar(quantification(p), quantification(q)) -- (4) same quanta-count
+    --     start(p) = ground and start(q) = ground
+    --     and path-claims(p) = path-claims(q)
     --
-    -- Why this closes the substance:
-    --   The substance of a path is what it achieves (endpoint, trace-floor, cost).
-    --   Two paths with the same four-tuple achieve identical substance regardless of
-    --   which intermediate Forms were visited. This matches =~: substance coincides,
-    --   path discarded.
+    -- Why path does not matter:
+    --   A path is the sequence through claims; congruence compares the resulting
+    --   claim-set. Different sequences over the same nodes claim the same content.
     --
-    -- FORM status: the schema is fully stateable using L2 opaques and L1 relations.
-    --   Arithmetic evaluation of quantification(p) for paths of length > 1 requires
-    --   L3 ordinal arithmetic (apply-chain encoding of natural numbers). FRAME/L3.
-    step 1: path-trace is opaque at L2 — defined and usable, arithmetic FRAME/L3.
-    step 2: quantification is the quanta-counting act — stateable at L2 via quanta.txt.
-            quantification(path-ground) = ground (zero quanta) — concrete at L2.
-            quantification(step(x)(y)) depends on trace-level of the step — stateable at L2.
-    step 3: The four-tuple (start, end, path-trace, quantification) is the substance schema.
-            Stated using only similar (~~), path-trace, and quantification — all L2.
-    step 4: This schema makes congruent-path well-defined at the schema level.
-            The reflexivity of congruent-path follows: any path is congruent-path to itself.
-            (same start, same end, same path-trace, same quantification by identity)
-    close: =~ (schema FORM at L2; evaluation of quantification for length > 1 FRAME/L3)
-    open-frame: "quantification of non-trivial path lengths needs L3 ordinal arithmetic"
+    -- FORM status: the constructive DExpr implementation reads the node list from
+    --   its evidenced finite trace. Opaque DerivationPath does not itself expose
+    --   this observation, so its parameter remains governed by the source clauses.
+    step 1: read the Form nodes from the finite derivation record. FORM.
+    step 2: forget order and multiplicity, retaining the total claim-set. FORM.
+    step 3: require both roots to be ground and the two claim-sets to coincide. FORM.
+    step 4: equality of claim-sets makes grounded congruence reflexive, symmetric,
+            and transitive without any quanta arithmetic.
+    close: =~ (constructive schema FORM at L2; opaque parameter separately audited)
+    open-frame: "opaque DerivationPath needs a claim-node projection to realize this schema"
 
 
 relation abstracted-path :: DerivationPath -> DerivationPath -> Prop    -- (~=)
-    -- ~= : abstracted from. The tangent path around congruence by which grounded
-    --   substance reforms into a new semantics.
+    -- ~= : abstracted from. One path's claim-set is a proper subset of another's.
     --
     -- ~= IS NOT =~. The two symbol pairs are different relations and the ordering
     --   of the glyphs is the distinction, not a typographic accident:
-    --     =~  congruent from   — trace volume carried.
-    --     ~=  abstracted from  — trace volume forgotten.
-    --   Reading them as one symbol collapses the L2 path quotient into itself and
-    --   silently discards the only relation on this layer that closes without a FRAME.
+    --     =~  congruent from   — same ground and same total claims.
+    --     ~=  abstracted from  — proper claim-subset.
+    --   Reading them as one symbol confuses unchanged information with information
+    --   removal or addition.
     --
     -- Placement. The filtration chain (== -> =~ -> ~~, L1 Section I) is declared on
     --   Forms. ~= is declared on DerivationPath and has no L1 counterpart: it sits
     --   OFF the chain, a tangent from syntax rejoining semantics around substance,
     --   not a fourth link in it. There is nothing to abstract over until paths and
-    --   quanta exist, which is why L2 is the first layer that can state it.
+    --   their claim nodes exist, which is why L2 is the first layer that can state it.
     --
-    -- Content. congruent-path agrees on the four-tuple
-    --     (start-Form, end-Form, path-trace, quantification).
-    --   abstracted-path is that schema with the quantification coordinate dropped:
-    --     (start-Form, end-Form, path-trace).
-    --   Endpoints and trace-floor pinned; cost forgotten.
+    -- Content. congruent-path preserves the whole grounded claim-set.
+    --   abstracted-path compares distinct claim-sets by proper containment.
+    --   Both ignore traversal order; only abstraction changes information.
     --
-    -- Properties: Reflexive (from similar-reflexive, L1). Symmetric (from the
-    --   symmetry of ~~, L0). Implied by congruent-path; does NOT imply it.
-    --   Strictly weaker — see abstracted-path-is-strictly-weaker, Section VI.
-    --   Transitivity is inherited from ~~ on the three coordinates and is therefore
-    --   conditional, exactly as it is for congruent-path. Abstraction does not
-    --   introduce that limit and does not remove it.
+    -- Properties: irreflexive, asymmetric and transitive, because proper subset
+    --   has exactly those properties. Congruence and abstraction are disjoint:
+    --   equal claim-sets cannot be proper subsets of one another.
     --
     -- abstracted-path is declared, not opaque. Unlike congruent-path it carries no
     --   FRAME residual; see close(abstracted-path) immediately below.
 
 close abstracted-path in trajectory-language as FORM:
-    -- Two DerivationPaths p and q are abstracted-path when the three-tuple
-    -- (start-Form, end-Form, path-trace) is identical. Quantification is forgotten.
+    -- p is abstracted-path from q when path-claims(p) is a proper subset of
+    -- path-claims(q). Order and repeated visits are ignored.
     --
-    -- Machinery used — strictly less than congruent-path requires:
-    --   path-trace(p) :: DerivationPath -> Form — minimum trace-level across all steps.
-    --   similar (~~)  :: the L1 relation. Comparison only, no arithmetic.
-    --   quantification is NOT used. That absence is the content of this close.
+    -- Machinery used:
+    --   path-claims(p) :: finite set of Form, read from the path record.
+    --   proper subset on finite claim-sets. No path order or quanta arithmetic.
     --
     -- Formal schema:
-    --   abstracted-path(p, q) :=
-    --     similar(start(p), start(q))                   -- (1) same start-Form at ~~
-    --     and similar(end(p), end(q))                   -- (2) same end-Form at ~~
-    --     and similar(path-trace(p), path-trace(q))     -- (3) same trace-floor
-    --   Clause (4) of congruent-path,
-    --     similar(quantification(p), quantification(q)),
-    --   is deliberately absent. Dropping it is the abstraction.
+    --   abstracted-path(p, q) := path-claims(p) proper-subset path-claims(q)
     --
-    -- Why this closes harder than congruent-path closes:
-    --   congruent-path is FORM as a schema, but clause (4) requires the arithmetic
-    --   evaluation of quantification(p) for paths of length > 1, which is FRAME/L3.
-    --   abstracted-path drops exactly that clause. Clauses (1)-(3) need only the
-    --   DerivationPath record, path-trace as a Form, and ~~ as a comparison.
-    --   No clause of abstracted-path appeals to arithmetic of any kind.
-    --   Therefore: congruent-path on paths is FORM-schema with a FRAME internal;
-    --   abstracted-path is FORM with no FRAME internal. ~= is the part of the path
-    --   quotient that stays inside L2.
+    -- Satisfiability and roots:
+    --   A model-relative DAG edge additionally fixes a common root and requires
+    --   the larger claim-set to be satisfiable. Satisfiability descends to the
+    --   subset. Native Form has no built-in truth predicate, so the model is an
+    --   explicit parameter rather than an implicit close.
     --
-    step 1: clauses (1) and (2) read start and end off the DerivationPath record
-            (Section II) and compare them by similar (~~), an L1 relation. FORM.
-    step 2: clause (3) uses path-trace, opaque at L2. The schema compares two
-            path-trace Forms by ~~; it does not evaluate trace-level arithmetic.
-            The L3 FRAME recorded against path-trace is about its arithmetic, not
-            about comparing two of its values. FORM.
-    step 3: no clause mentions quantification, so the open-frame recorded against
-            close(congruent-path) does not transfer to this close. FORM, no residual.
-    step 4: reflexivity follows from similar-reflexive (L1) on each of the three
-            coordinates; symmetry follows from the symmetry of ~~ (L0). Transitivity
-            is conditional on ~~ chaining across the three coordinates and is not
-            claimed here — the same conditionality congruent-path carries.
+    step 1: read both finite node lists from their derivation records. FORM.
+    step 2: interpret each as a set, forgetting route order and multiplicity. FORM.
+    step 3: require one set to be contained in, and distinct from, the other. FORM.
+    step 4: proper containment proves irreflexivity, asymmetry and transitivity.
     close: ~= (schema FORM at L2; no FRAME residual)
-    -- Note on the Lean mechanization. lean4/Hypermath/QuadrilateralFiltration.lean
-    -- states AbstractedFrom by IDENTITY of the endpoints rather than by ~~, and its
-    -- trace-floor coordinate degenerates because every DStep already carries a
-    -- congruence premise. The Lean relation is therefore a strict equivalence and a
-    -- REFINEMENT of this schema, not a transcription of it. The two artifacts differ
-    -- here on purpose; this file is the design and the Lean is what the kernel accepts.
+    -- The Lean mechanization in QuadrilateralFiltration states exactly this
+    -- relation over evidence-carrying DExpr values and proves the three laws.
 
 
 -- =============================================================================
@@ -523,145 +480,67 @@ derive composition-length-additive as FRAME:
     -- open-frame: "path-length arithmetic requires L3 ordinal grounding"
 
 
-derive abstracted-path-is-reflexive-and-symmetric as FORM:
-    -- ~= is reflexive and symmetric on DerivationPath.
-    -- Proof: coordinate-wise. Reflexivity: similar-reflexive (L1) gives
-    --        similar(a, a) for each of start, end, path-trace.
-    --        Symmetry: ~~ is symmetric (L0 relation declaration), and the schema
-    --        is a conjunction of ~~-comparisons, so swapping p and q preserves it.
-    -- Transitivity is NOT claimed: ~~ is not transitive in general (L0), and the
-    --   schema chains through ~~. congruent-path carries the identical limitation,
-    --   so this is a property of the path-relation schema, not a cost of abstracting.
-    -- close: ~= (derivable from similar-reflexive (L1) and ~~ symmetry (L0))
+derive abstracted-path-is-irreflexive-asymmetric-transitive as FORM:
+    -- Proper subset is irreflexive, asymmetric and transitive. These properties
+    -- hold directly on claim-sets; no L1 relation law or quanta arithmetic enters.
+    -- close: ~= (finite proper-subset laws)
 
-derive congruent-path-refines-abstracted-path as FORM:
-    -- congruent-path(p, q) implies abstracted-path(p, q). The converse fails.
-    -- Proof: the abstracted-path schema is clauses (1)-(3) of the congruent-path
-    --        schema. A conjunction implies each of its conjuncts, so dropping
-    --        clause (4) is immediate.
-    -- Direction matters: volume can always be forgotten, never recovered.
-    --   =~ on paths is the finer relation; ~= is its quotient by quanta.
-    -- close: ~= (derivable by conjunction elimination on close(congruent-path))
+derive congruent-path-is-disjoint-from-abstracted-path as FORM:
+    -- Congruence requires equal total claim-sets. Abstraction requires a proper
+    -- subset. The two relations are therefore distinct and disjoint, not finer
+    -- and coarser readings of the same endpoint/quanta tuple.
+    -- close: claim-set equality versus proper containment
 
-derive abstracted-path-is-strictly-weaker as FORM:
-    -- The refinement above is strict: there are paths related at ~= and not at =~.
-    -- Witness. Let c be any cycle at x, i.e. a DerivationPath with
-    --   similar(start(c), x) and similar(end(c), x).
-    -- Compare c against compose(c, c):
-    --   (1) same start          — start(compose(c,c)) = start(c). Clause (1) holds.
-    --   (2) same end            — end(compose(c,c)) = end(c) ~~ x. Clause (2) holds.
-    --   (3) same trace-floor    — compose(c,c) traverses exactly the steps of c,
-    --                             twice, so the minimum over its steps is the
-    --                             minimum over the steps of c. Clause (3) holds.
-    --   (4) DIFFERENT quanta    — traversing c twice spends twice the quanta of c.
-    --                             Clause (4) fails provided those two quanta-Forms
-    --                             are ~~-distinct.
-    -- Therefore abstracted-path(c, compose(c,c)) and not congruent-path(c, compose(c,c)).
-    --
-    -- Conditional, deliberately, and on TWO named conditions — both L3:
-    --   (a) c must spend quanta at all. L2 constructs no such cycle: ax-box (L0)
-    --       gives apply(apply(x)) ~~ x, a return at ~~, not a quanta-spending cycle
-    --       with a pinned floor. The unconditional witness is the deriver ==-cycle,
-    --       FRAME/L3, already on this layer's FRAME inventory.
-    --   (b) quantification(c) and quantification(compose(c,c)) must be ~~-distinct.
-    --       Quantification is Form-valued and clause (4) compares by ~~, the weakest
-    --       relation in the filtration. Separating two apply-chain lengths at ~~ is
-    --       ax-diff applied to ordinal positions, which is L3 content. Nothing at L2
-    --       forbids two different quanta-counts from being ~~-similar.
-    -- So the refinement is strict as FORM under (a) and (b), and FRAME/L3 without them.
-    --
-    -- The Lean proves the unconditional form only because it swaps the Form-valued
-    --   quanta for Nat: abstractedNotCongruentAtCycle separates the counts by
-    --   Nat.noConfusion, which is literal inequality, not ~~-distinctness. That is the
-    --   second place where the mechanization refines this file rather than mirroring
-    --   it — see the note on close(abstracted-path) for the first.
-    -- close: ~= (FORM under (a) and (b); unconditional form is FRAME/L3)
-    -- open-frame: "unconditional ~= strictness needs the deriver ==-cycle and
-    --              ~~-separation of quanta-counts, both L3"
+derive abstracted-path-has-cycle-witness as FORM:
+    -- A self-read at ground claims only ground. A non-degenerate round trip
+    -- ground -> y -> ground claims ground and y. When ground != y, the self-read
+    -- claim-set is a proper subset of the round trip's, while equality fails.
+    -- This is the witness checked by abstractedNotCongruentAtCycle in Lean.
+    -- close: ~= (conditional only on the explicitly supplied non-degenerate cycle)
 
 derive abstraction-evaluates-inside-L2 as FORM:
-    -- ~= is fully evaluable at L2. =~ on paths is not.
-    -- This is the operative difference between the two path relations and the
-    -- reason the quadrilateral has an off-branch at all.
-    --
-    step 1: close(congruent-path) is FORM as a schema but records the open-frame
-            "quantification of non-trivial path lengths needs L3 ordinal arithmetic".
-            To DECIDE congruent-path(p, q) for paths of length > 1 one must evaluate
-            quantification, which L2 cannot do. FRAME/L3.
-    step 2: close(abstracted-path) records no open-frame. Its three clauses need the
-            DerivationPath record, path-trace as a Form, and ~~ as a comparison —
-            all L2-available, none arithmetic. FORM.
-    step 3: Therefore L2 can decide ~= on paths it cannot decide =~ on. The layer
-            has a working path quotient before L3 supplies ordinal arithmetic.
-    step 4: The consequence is not cosmetic. Every L2 construction that needs to
-            quotient paths — reflexion, orbit-reflexion-quotient, and composition
-            below — can be carried at ~= without borrowing from L3. Carried at =~
-            they would each inherit the quantification FRAME.
-    close: ~= (FORM; the absence of an open-frame on close(abstracted-path) is the proof)
-    -- Abstraction is not a weaker congruence that happens to be convenient.
-    -- It is the largest part of the path quotient that this layer can actually close.
+    -- Both claim-set relations are finite L2 observations on evidence-carrying
+    -- DExpr values. Neither requires path-length or ordinal arithmetic.
+    step 1: expand the finite trace and read its Form-valued nodes. FORM.
+    step 2: compare node membership extensionally, ignoring order and duplicates. FORM.
+    step 3: mutual containment decides same claims; one-way strict containment
+            decides abstraction. FORM.
+    step 4: opaque DerivationPath still needs an explicit claim-node projection;
+            that missing interface is not evidence for the old quanta schema.
+    close: claim-set observations FORM on DExpr; opaque-path bridge UNKNOWN
 
-derive compose-is-a-congruence-for-abstracted-path as FORM:
-    -- If abstracted-path(p, p') and abstracted-path(q, q'), and the junctions agree
-    -- (end(p) ~~ start(q) and end(p') ~~ start(q')), then
-    --   abstracted-path(compose(p, q), compose(p', q')).
-    --
-    step 1: start(compose(p,q)) = start(p) and end(compose(p,q)) = end(q), by the
-            definition of compose (Section V). Clauses (1) and (2) transfer directly
-            from the hypotheses on p, p' and q, q'.
-    step 2: path-trace(compose(p,q)) = path-trace(p) for non-empty p. The
-            DerivationPath primitive (Section II) requires r_{i+1} >= r_i, so the
-            trace-level is non-decreasing along a path and its minimum is the level of
-            its FIRST step; compose lays the steps of p down first. This uses only the
-            non-decreasing invariant already carried by the primitive — not compose's
-            step-enumeration or trace-level-threading internals, which Section V marks
-            FRAME/L3, and no arithmetic. Clause (3) therefore transfers from the
-            hypothesis on p and p'.
-            For empty p, ax-compose-identity gives compose(path-ground, q) =~ q and
-            the clause transfers from q and q' instead.
-    step 3: No fourth clause exists to discharge. The derivation closes here.
-    --
-    -- Contrast, and this is the whole point of the abstraction filtration:
-    --   The same statement for congruent-path needs a fourth clause,
-    --     similar(quantification(compose(p,q)), quantification(compose(p',q'))),
-    --   and discharging it requires quantification to distribute over compose —
-    --   which is composition-length-additive, declared FRAME/L3 in this very section.
-    --   So compose is a congruence for ~= at L2, and a congruence for =~ only modulo
-    --   an L3 FRAME.
-    -- Compositionality of derivation at L2 therefore runs through ~=, not through =~.
-    -- close: ~= (FORM; the =~ analogue is FRAME/L3 via composition-length-additive)
+derive reassociation-is-congruent as FORM:
+    -- Reassociating compose changes the expression tree but not the expanded path,
+    -- common ground, or total claim-set. It is therefore congruence, not abstraction.
+    -- Proper containment is not generally preserved by independent composition:
+    -- overlaps between the two appended claim-sets can erase strictness.
+    -- close: =~ (proved by compositionalityChain3 on grounded DExpr values)
 
-derive derives-is-abstraction-tier as FORM:
+derive derives-forgets-quanta-but-is-not-abstracted-path as FORM:
     -- close(derives-opaque) at L1 reads
     --   derives(x, y) := exists-n :: Ordinal, apply^n(x) =~ y.
-    -- The LANDING of each witness is =~. The RELATION is not.
+    -- The landing of each witness is =~; the existential forgets its count.
     --
     step 1: each witness n carries four coordinates: start x, end y, landing level =~,
             and the count n, which is the quanta spent reaching y. Congruence tier.
     step 2: the existential discards n. Two witnesses with different n yield the same
             derives(x, y), and nothing in the relation can separate them.
-    step 3: discarding the quanta coordinate while pinning start, end and landing
-            level is precisely the schema of abstracted-path (Section V, clause (4)
-            dropped). derives is that schema applied to apply-chains.
-    step 4: therefore derives is an abstraction-tier relation whose MEMBERS are
-            congruence-tier. It was labelled =~ because its witnesses land there.
+    step 3: this is a forgetful projection on witnesses, but abstracted-path compares
+            proper subsets of claim nodes. These are different mechanisms.
+    step 4: therefore derives does not acquire a ~= classification merely because
+            its existential hides n.
     --
     -- Propagation. discharge-opaque closes to derives(f-premise, f-conclusion) and
     --   definition-opaque closes to derives(name, x). Both are defined as derives, so
     --   both inherit the forgetting: a discharge records that evidence exists, never
     --   how much; a definition records that the definiens is reachable, never at what
-    --   cost. Three of the seven L1 executive closes are ~=, not =~.
-    --   D (L1 Section IV) is a fourth for the same reason: D[x][y] asserts that a
+    --   cost. These remain quanta-forgetting closes, not claim-subset relations.
+    --   D (L1 Section IV) likewise asserts that a
     --   finite trace exists and retains nothing about which one.
     --
-    -- Why this is stated at L2 and not at L1. ~= is an L2 relation. L1 cannot name
-    --   the tier of its own derives without a forward reference across the layer
-    --   boundary, which this grammar forbids. L1's close is therefore correct as
-    --   written and is left untouched; L2 is the first layer that can classify it.
-    --   The Lean does the same: the classification sits in L1Relations as
-    --   derivesIsAbstractionOfDerivesIn, and the ~= bridge sits in
-    --   QuadrilateralFiltration section 4c, which is L2.
-    -- close: ~= (FORM; classification of an L1 close by an L2 relation)
+    -- This correction is stated at L2 because only L2 has claim-bearing paths
+    --   against which the existential projection can be compared.
+    -- close: forgetful projection FORM; identification with ~= REFUTED
 
 
 -- =============================================================================
@@ -732,7 +611,9 @@ graduation L2 -> L3:
 -- step 5: opaque(path-trace)            — minimum trace-level of path.
 --                                         FORM (L2, step 37). No FRAME internal.
 -- step 6: opaque(compose)               — path composition. FORM (schema). FRAME/L3 (internals).
--- step 7: opaque(congruent-path)        — =~-analog for paths. Schema: FORM (L2). Internals: FRAME/L3.
+-- step 7: opaque(congruent-path)        — source parameter for path congruence.
+--                                         Claim-set realization on DExpr: FORM.
+--                                         Opaque-path projection: UNKNOWN.
 -- step 8: relation(abstracted-path)     — ~= on paths. Off the L1 filtration chain.
 --                                         Schema: FORM (L2). No FRAME internal.
 --
@@ -762,23 +643,19 @@ graduation L2 -> L3:
 -- step 25: composition-length-additive  — length adds across compose. FRAME/L3.
 --
 -- Derives about abstraction (~=):
--- step 26: abstracted-path-is-reflexive-and-symmetric
---                                       — ~= is reflexive and symmetric. FORM.
---                                         Transitivity conditional, as for =~.
--- step 27: congruent-path-refines-abstracted-path
---                                       — =~ on paths implies ~=. FORM.
--- step 28: abstracted-path-is-strictly-weaker
---                                       — the converse fails at any quanta-spending
---                                         cycle whose quanta-counts are ~~-distinct.
---                                         FORM under those two conditions; both are
---                                         L3, so the unconditional form is FRAME/L3.
+-- step 26: abstracted-path-is-irreflexive-asymmetric-transitive
+--                                       — proper claim-subset laws. FORM.
+-- step 27: congruent-path-is-disjoint-from-abstracted-path
+--                                       — same claims and proper subset are disjoint. FORM.
+-- step 28: abstracted-path-has-cycle-witness
+--                                       — self-read proper-subset non-degenerate round trip.
+--                                         FORM given the explicit cycle.
 -- step 29: abstraction-evaluates-inside-L2
---                                       — ~= decides at L2 where =~ cannot. FORM.
--- step 30: compose-is-a-congruence-for-abstracted-path
---                                       — compose respects ~= with no FRAME; the =~
---                                         analogue needs step 25. FORM.
--- step 31: derives-is-abstraction-tier  — L1's derives, discharge, definition and D
---                                         are ~=, not =~. FORM.
+--                                       — both claim-set relations evaluate on DExpr.
+--                                         Opaque-path projection remains UNKNOWN.
+-- step 30: reassociation-is-congruent   — rebracketing preserves grounded claims. FORM.
+-- step 31: derives-forgets-quanta-but-is-not-abstracted-path
+--                                       — existential forgetting is not ~=. FORM.
 --
 -- Graduation:
 -- step 32: NC-1 discharge               — plus-stays-similar established. FORM.
@@ -796,11 +673,10 @@ graduation L2 -> L3:
 --                                         Schema: FORM. Arithmetic of the encoding:
 --                                         FRAME/L3, discharged by L3
 --                                         path-length-arithmetic.
--- step 39: close(congruent-path)        — schema closed via quantification/trajectory. FORM.
---                                         Internals (eval for length > 1): FRAME/L3.
--- step 40: close(abstracted-path)       — schema closed via trajectory alone. FORM.
---                                         No internals residual: the quantification
---                                         clause is dropped, not deferred.
+-- step 39: close(congruent-path)        — grounded same-claim-set schema on DExpr. FORM.
+--                                         Opaque DerivationPath projection: UNKNOWN.
+-- step 40: close(abstracted-path)       — proper claim-subset on DExpr. FORM.
+--                                         No quanta or path-order dependency.
 -- step 41: FRAME inventory              — simulation-pair-exists (L2+L3),
 --                                         deriver ==-cycle (L3),
 --                                         path-length arithmetic (L3),

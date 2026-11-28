@@ -70,7 +70,7 @@ theorem readPayload_payload (layer : Nat) (surface : Surface layer) :
   cases layer with
   | zero =>
       cases surface
-      simp [payload, readPayload, readRecord_recordTree, readFormula_formulaTree]
+      simp [payload, readPayload, readRecord_recordTree, readFormula_formulaTree] <;> rfl
   | succ layer => exact readExpression_tree surface
 
 /-- Envelope 12 identifies this format; the nested tag binds the actual layer. -/
@@ -214,7 +214,15 @@ expansion. The encodings still retain their different grouping boundaries. -/
 theorem lift_preserves_composition (layer : Nat) (first second : Surface (layer + 1)) :
     unfold (layer + 2) (lift (layer + 1) (.seq first second)) =
       unfold (layer + 2) (.seq (lift (layer + 1) first) (lift (layer + 1) second)) := by
-  rw [unfold_lift, unfold_seq, unfold_seq, unfold_lift, unfold_lift]
+  calc unfold (layer + 2) (lift (layer + 1) (.seq first second))
+      = unfold (layer + 1) (.seq first second) := unfold_lift (layer + 1) (.seq first second)
+    _ = combine (unfold (layer + 1) first) (unfold (layer + 1) second) :=
+      unfold_seq layer first second
+    _ = combine (unfold (layer + 2) (lift (layer + 1) first))
+          (unfold (layer + 2) (lift (layer + 1) second)) := by
+        rw [unfold_lift, unfold_lift]
+    _ = unfold (layer + 2) (.seq (lift (layer + 1) first) (lift (layer + 1) second)) :=
+      (unfold_seq (layer + 1) (lift (layer + 1) first) (lift (layer + 1) second)).symm
 
 def iterateLift : (count layer : Nat) → Surface layer → Surface (layer + count)
   | 0, _, surface => surface
@@ -331,8 +339,9 @@ def liftMap (layer : Nat) : Sequential.CompositionMap (sequencing layer) (sequen
   toFun := lift (layer + 1)
   respects := by
     intro first second same
-    change unfold _ (lift _ first) = unfold _ (lift _ second)
-    simpa only [unfold_lift] using same
+    unfold SameExpansion at same ⊢
+    rw [unfold_lift (layer + 1) first, unfold_lift (layer + 1) second]
+    exact same
   preserves_unit := unfold_lift (layer + 1) .empty
   preserves_operation := fun first second => lift_preserves_composition layer first second
 

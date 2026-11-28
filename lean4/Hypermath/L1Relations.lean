@@ -101,13 +101,13 @@ theorem nc2_L1 : ∃ x y : Form, (x ~~ y) ∧ ¬ (x ≡ y) :=
 def DerivesIn (n : Nat) (x y : Form) : Prop := Nat.repeat f2f n x =~ y
 
 -- ----------------------------------------------------------------------------
--- §IV.a  The abstraction tier of derives, discharge and definition
--- Three of the seven executive closes forget quanta. Made explicit here.
+-- §IV.a  Quanta-forgetting derives, discharge and definition
+-- Three of the seven executive closes forget quanta. This projection is
+-- distinct from the claim-subset path relation `~=` implemented at L2.
 -- ----------------------------------------------------------------------------
 
-/-- The abstraction map: a quanta-bearing witness yields the abstract relation.
-    It runs one way only — there is no inverse, which is the whole content of
-    calling `Derives` an abstraction. -/
+/-- A quanta-bearing witness yields the existentially quantified relation.  It
+    runs one way only; there is no inverse recovering the discarded count. -/
 theorem derivesInToDerives {n : Nat} {x y : Form} (h : DerivesIn n x y) :
     Derives x y :=
   (closeDerivesOpaque x y).mpr ⟨n, h⟩
@@ -118,8 +118,8 @@ theorem derivesIsAbstractionOfDerivesIn (x y : Form) :
   closeDerivesOpaque x y
 
 /-- **The forgetting is real.** Two witnesses at different quanta give the same
-    abstract fact, definitionally. A `=~` relation would have to separate them;
-    this one cannot, so its tier is `~=`. -/
+    existential fact, definitionally.  This does not identify it with `~=`;
+    claim-set containment is a separate relation on derivation expressions. -/
 theorem derivesForgetsQuanta {x y : Form} {m n : Nat}
     (hm : DerivesIn m x y) (hn : DerivesIn n x y) :
     derivesInToDerives hm = derivesInToDerives hn :=

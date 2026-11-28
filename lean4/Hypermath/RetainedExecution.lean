@@ -159,7 +159,15 @@ theorem check_seq (layer : Nat) (first second : Surface (layer + 1)) :
 theorem lift_preserves_composition (layer : Nat) (first second : Surface (layer + 1)) :
     inspect (layer + 2) (lift (layer + 1) (.seq first second)) =
       inspect (layer + 2) (.seq (lift (layer + 1) first) (lift (layer + 1) second)) := by
-  rw [inspect_lift, inspect_seq, inspect_seq, inspect_lift, inspect_lift]
+  calc inspect (layer + 2) (lift (layer + 1) (.seq first second))
+      = inspect (layer + 1) (.seq first second) := inspect_lift (layer + 1) (.seq first second)
+    _ = combine (inspect (layer + 1) first) (inspect (layer + 1) second) :=
+      inspect_seq layer first second
+    _ = combine (inspect (layer + 2) (lift (layer + 1) first))
+          (inspect (layer + 2) (lift (layer + 1) second)) := by
+        rw [inspect_lift, inspect_lift]
+    _ = inspect (layer + 2) (.seq (lift (layer + 1) first) (lift (layer + 1) second)) :=
+      (inspect_seq (layer + 1) (lift (layer + 1) first) (lift (layer + 1) second)).symm
 
 /-- The common sequencing interface observes every submitted frame in order.
 It does not identify this equality with a native Hypermath relation. -/
@@ -236,7 +244,8 @@ theorem submitted_frame_recovered (count : Nat) (frame : Frame) :
 
 theorem submitted_frame_check (count : Nat) (frame : Frame) :
     check (0 + count) (iterateLift count 0 frame) = frame.accept := by
-  rw [check_iterateLift]
+  have h := check_iterateLift count 0 frame
+  rw [h]
   simp [check, inspect, accepted]
 
 /-- A completed execution may become a new atom; lower execution is not continued. -/
@@ -288,24 +297,29 @@ theorem erased_history_rejected (count : Nat) :
 
 theorem composed_frames_retained (count : Nat) :
     inspect (1 + count) (iterateLift count 1 composed) = some [first, second] := by
-  rw [inspect_iterateLift]
+  have h := inspect_iterateLift count 1 composed
+  rw [h]
   change inspect 1 (.seq (lift 0 first) (lift 0 second)) = some [first, second]
-  rw [inspect_seq, inspect_lift, inspect_lift]
+  have h2 := inspect_seq 0 (lift 0 first) (lift 0 second)
+  rw [h2, inspect_lift 0 first, inspect_lift 0 second]
   rfl
 
 theorem composed_frames_accepted (count : Nat) :
     check (1 + count) (iterateLift count 1 composed) = true := by
-  rw [check_iterateLift]
+  have h := check_iterateLift count 1 composed
+  rw [h]
   decide
 
 theorem erased_composition_rejected (count : Nat) :
     check (1 + count) (iterateLift count 1 (.seq (lift 0 first) (lift 0 erased))) = false := by
-  rw [check_iterateLift, check_seq, check_lift, check_lift]
+  have h := check_iterateLift count 1 (.seq (lift 0 first) (lift 0 erased))
+  rw [h, check_seq 0 (lift 0 first) (lift 0 erased), check_lift 0 first, check_lift 0 erased]
   decide
 
 theorem repeated_frames_retained :
     inspect 1 (.seq (lift 0 first) (lift 0 first)) = some [first, first] := by
-  rw [inspect_seq, inspect_lift]
+  have h := inspect_seq 0 (lift 0 first) (lift 0 first)
+  rw [h, inspect_lift 0 first]
   rfl
 
 theorem encoded_erasure_still_decodes : readFrame (frameTree erased) = some erased :=

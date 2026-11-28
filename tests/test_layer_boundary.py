@@ -1,10 +1,11 @@
 """The boundary each layer declares about itself, in its own eleventh line.
 
-All four say it, in almost the same words:
+All five say it, in almost the same words:
 
     Layer boundary: no term from L1 or above appears anywhere in this file.
     Layer boundary: no terms from L2 (operations) or above appear here.
     Layer boundary: no term from L3 (ordinatics) or above appears here.
+    Layer boundary: no term from L4 or above appears in any statement here.
     Layer boundary: terminal layer. No layer above.
 
 It is the strongest self-denying claim in the stack --- the stratification the
@@ -12,8 +13,8 @@ whole design rests on, asserted by each layer about the entirety of its own
 text --- and nothing read it. Not the audit, not the census guards, not the
 grant-and-copy guards that read the very blocks where it is broken.
 
-It is kept. One hundred and thirty-six names are declared by some layer above
-some other layer, and across all four files not one of them stands in a
+It is kept. Two hundred and twenty-four names are declared by some layer above
+some other layer, and across all five files not one of them stands in a
 statement of a layer below. The boundary is real and the stratification holds
 exactly as advertised.
 
@@ -29,12 +30,12 @@ A grant has to name what it grants. A deferral has to name what is deferred.
 
 So the claim, read as written, is refuted entirely by the machinery that
 enforces it --- and by nothing else. There is no use anywhere, only the
-sentences that prevent one. The three non-terminal claims are repaired to say
+sentences that prevent one. The four non-terminal claims are repaired to say
 what the files do: no term from above in any *statement*. The part of the claim
 that made it worth asserting, that the comments naming those terms are bounding
 them rather than using them, is not left to a sentence; it is held below.
 
-L3's claim is terminal and unfalsifiable --- there is no layer above it, so
+L4's claim is terminal and unfalsifiable --- there is no layer above it, so
 nothing can violate it --- and that is recorded rather than counted as held.
 
 One collision has to be classified out loud or this measures nothing. L2
@@ -82,7 +83,7 @@ FLOOR = re.compile(r"from\s+L(\d)\b")
 AMBIGUOUS = {"step"}
 
 #: The layer whose boundary claim cannot be violated, having nothing above it.
-TERMINAL = {3}
+TERMINAL = {4}
 
 #: What a comment does when it names a term from above. Every mention does at
 #: least one of these; none of them uses the term.
@@ -184,8 +185,8 @@ def test_no_layer_uses_a_term_the_layers_above_it_declare() -> None:
     """
     statements, comments, considered = occurrences()
 
-    _states(__doc__, r"It is kept\. (One hundred and [a-z-]+) names are"
-                     r" declared", considered)
+    _states(__doc__, r"It is kept\. ([A-Z][a-z]+ hundred and [a-z-]+) names"
+                     r" are declared", considered)
     _states(__doc__, r"([A-Za-z]+) of those names appear in comments", len(comments))
     _states(__doc__, r"worth an increment is \*which\* ([a-z]+)", len(comments))
 

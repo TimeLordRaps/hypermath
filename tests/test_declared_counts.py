@@ -1486,8 +1486,8 @@ def test_the_nine_prefix_clauses_are_six_conditions_and_one_cycle() -> None:
 
 
 COUNTERMODEL_COSTS = {
-    (): 149,
-    ("propext",): 48,
+    (): 148,
+    ("propext",): 49,
     ("Quot.sound", "propext"): 23,
     ("Classical.choice", "Quot.sound", "propext"): 5,
 }
@@ -2656,6 +2656,8 @@ def test_the_layer_stack_is_a_chain_and_the_measure_says_so() -> None:
     from hypermath_foundations._reports import (
         LAYER_CONSUMPTION_SUPPORT, LAYER_FILE_ORDER)
 
+    from hypermath_foundations._reports import LAYER_AXIOM_HOME
+
     order = LAYER_FILE_ORDER
     for index, layer in enumerate(order):
         sources = LAYER_CONSUMPTION_SUPPORT[layer]
@@ -2666,8 +2668,15 @@ def test_the_layer_stack_is_a_chain_and_the_measure_says_so() -> None:
             assert other in order, other
             assert order.index(other) <= index, (
                 f"{layer} consumes {other}, which is above it")
-        # And it reaches every layer at or below itself.
-        for other in order[:index + 1]:
+        # And it reaches every layer at or below itself --- except itself,
+        # when it declares no axiom to reach. `L4Compositional` is a
+        # construction over the layers beneath it and introduces no kernel
+        # axiom, so there is nothing of its own for it to consume. The
+        # exception is read from the axiom table rather than written here, so
+        # a layer that starts declaring axioms loses it automatically.
+        own = [name for name, home in LAYER_AXIOM_HOME.items() if home == layer]
+        reachable = order[:index + 1] if own else order[:index]
+        for other in reachable:
             assert other in sources, f"{layer} does not consume {other}"
 
 
@@ -3103,7 +3112,7 @@ def _reports_layer_home(name: str) -> str:
 # How the vocabulary is distributed over files. Fourteen of the twenty-four
 # consume nothing and are pinned by their absence from the support table; of
 # the ten that remain, five contain nothing else and five are the seam.
-SWEPT_FILES = 25
+SWEPT_FILES = 26
 BRIDGE_FILES = ("FiniteAction", "GroundDerivation", "GroundSyntax",
                 "PathLayers", "PathTransport")
 
@@ -3722,7 +3731,15 @@ def _lean_names(root: Path) -> set[str]:
     """
     found: set[str] = set()
     for path in sorted(root.glob("lean4/**/*.lean")):
-        if {".lake", "build"} & set(path.parts):
+        # The exclusion is judged against the path relative to the root being
+        # read. A versioned dependency is materialized under `.lake/packages`,
+        # and the absolute path of that checkout would otherwise exclude all
+        # of it by a directory that is its parent rather than its content.
+        if {".lake", "build"} & set(path.relative_to(root).parts):
+            continue
+        if "packages" in path.relative_to(root).parts:
+            # A versioned dependency is a separate checkout with its own
+            # names, read on its own rather than as this project's.
             continue
         found |= {path.name, path.stem}
         inside: str | None = None
@@ -3800,7 +3817,7 @@ def test_every_name_the_notes_credit_with_a_result_exists() -> None:
     and all seven stood outside this guard. Sixteen credits reach their verb
     that way now. None of them is missing, so nothing was wrong --- which is
     the whole difficulty, because the floor at the bottom was the only thing
-    said to notice a reader losing reach, and 233 against 140 is not a thing
+    said to notice a reader losing reach, and 237 against 140 is not a thing
     that notices.
     """
     known = _known_names()
@@ -3910,6 +3927,38 @@ def _imported_documents() -> set[str]:
             if record["disposition"] == "reference_snapshot"}
 
 
+def _ordinatics_checkout() -> tuple[Path, str] | None:
+    """The ordinatics checkout this repository builds against, if one is present.
+
+    The dependency is declared either as a sibling path or as a versioned git
+    package that Lake materializes under `.lake/packages`. Both are read from
+    the lakefile rather than assumed, so a change of dependency form cannot
+    silently move the ground these guards check against.
+
+    The name a document cites the checkout by is returned alongside it. Lake
+    materializes a package under its capitalised library name, while a
+    document cites the repository slug, so the slug is taken from the pinned
+    URL rather than from the directory on disk.
+    """
+    lakefile = (REPO / "lean4" / "lakefile.toml").read_text(encoding="utf-8")
+    dependency = re.search(r'path\s*=\s*"([^"]+)"', lakefile)
+    if dependency:
+        sibling = (REPO / "lean4" / dependency.group(1)).resolve().parent
+        return (sibling, sibling.name) if sibling.exists() else None
+    pinned = re.search(r'git\s*=\s*"https://github\.com/TimeLordRaps/([^"/]+)"', lakefile)
+    assert pinned, (
+        "the lakefile declares neither a dependency path nor a versioned dependency")
+    assert re.search(r'rev\s*=\s*"[0-9a-f]{40}"', lakefile), (
+        "the versioned dependency carries no exact revision")
+    packages = REPO / "lean4" / ".lake" / "packages"
+    if not packages.is_dir():
+        return None
+    for fetched in sorted(packages.iterdir()):
+        if fetched.is_dir():
+            return (fetched, pinned.group(1))
+    return None
+
+
 def _readable_path_tails() -> dict[str, str]:
     """Every tail of every path in the checkouts a document can cite, and which
     checkout carries it.
@@ -3922,25 +3971,26 @@ def _readable_path_tails() -> dict[str, str]:
     then cites `ordinatics/paper/ordinal_arithmetic.md` from it.
     """
     found: dict[str, str] = {}
-    roots = [(REPO, "this checkout")]
-    dependency = re.search(r'path\s*=\s*"([^"]+)"',
-                           (REPO / "lean4" / "lakefile.toml")
-                           .read_text(encoding="utf-8"))
-    assert dependency, "the lakefile no longer declares the dependency's path"
-    sibling = (REPO / "lean4" / dependency.group(1)).resolve().parent
-    if sibling.exists():
-        roots.append((sibling, "the " + sibling.name + " checkout"))
-    for root, label in roots:
+    roots: list[tuple[Path, str, str]] = [(REPO, "this checkout", REPO.name)]
+    dependency = _ordinatics_checkout()
+    if dependency is not None:
+        sibling, slug = dependency
+        roots.append((sibling, "the " + slug + " checkout", slug))
+    for root, label, prefix in roots:
         inner: dict[str, str] = {root.name: label}
         for path in root.rglob("*"):
-            if UNREAD_TREES & set(path.parts):
+            # The exclusion is judged against the path *relative to this root*,
+            # not the absolute path: a versioned dependency is materialized
+            # under `.lake/packages`, and the whole checkout would otherwise
+            # be excluded by a directory that is its parent, not its content.
+            if UNREAD_TREES & set(path.relative_to(root).parts):
                 continue
             parts = path.relative_to(root).parts
             for length in range(1, len(parts) + 1):
                 inner.setdefault("/".join(parts[-length:]), label)
         for tail, carrier in inner.items():
             found.setdefault(tail, carrier)
-            found.setdefault(root.name + "/" + tail, carrier)
+            found.setdefault(prefix + "/" + tail, carrier)
     return found
 
 
@@ -3955,13 +4005,10 @@ def _known_names() -> set[str]:
     in two orders, with one carrying a comment the other needed. A set assembled
     in more than one place is the same error as a count kept by hand.
     """
-    dependency = re.search(
-        r'path\s*=\s*"([^"]+)"',
-        (REPO / "lean4" / "lakefile.toml").read_text(encoding="utf-8"))
-    assert dependency, "the lakefile no longer declares the dependency's path"
-    sibling = (REPO / "lean4" / dependency.group(1)).resolve().parent
-    if not sibling.exists():                      # pragma: no cover
-        pytest.skip(f"OPTIONAL_DEPENDENCY_ABSENT: no ordinatics checkout at {sibling}")
+    dependency = _ordinatics_checkout()
+    if dependency is None:                       # pragma: no cover
+        pytest.skip("OPTIONAL_DEPENDENCY_ABSENT: no ordinatics checkout is available")
+    sibling, _slug = dependency
 
     known = _lean_names(REPO) | _lean_names(sibling)
     known |= set(PROBE_TARGETS) | set(SOURCE_PARAMETERS) | _package_names()
@@ -4216,7 +4263,7 @@ def test_every_name_the_notes_cite_resolves_or_is_classified() -> None:
     notes cite, some are Lean's, some are other projects', some are values in a
     table, and some were withdrawn from the sources and are cited *because*
     they are gone. Restricting to credited names was a cheap way to miss those
-    --- and it missed the real ones too. So the vocabulary goes, all 944 cited
+    --- and it missed the real ones too. So the vocabulary goes, all 958 cited
     identifiers are held, and the 47 that do not resolve are classified one by
     one. Five kinds, and each has to be written down before it can exist.
 
@@ -4298,16 +4345,16 @@ def test_every_name_the_sources_cite_resolves_or_is_classified() -> None:
     """The guard above reads the documents. This reads the other prose.
 
     Every name check in this repository reads `docs/**/*.md` and `README.md`,
-    and `lean4/` carries 3,707 lines of comment prose, most of them inside doc
+    and `lean4/` carries 4,054 lines of comment prose, most of them inside doc
     comments, which are rendered as this project's API documentation and are
     the first thing a reader of the sources meets.
 
     That prose was not unread, and the first draft of this said it was. Five
     guards in `tests/test_discharge_pointers.py` reach into it, each keyed to a
-    narrow trigger: a line carrying the word "discharge", which is 40 of the
-    3,707; a name qualified by one of this project's namespace roots; or the
+    narrow trigger: a line carrying the word "discharge", which is 45 of the
+    4,054; a name qualified by one of this project's namespace roots; or the
     prose inside an admission's own docstring. Between them they reached 55 of
-    the names these comments cite. The other 254 were read by nothing, and
+    the names these comments cite. The other 256 were read by nothing, and
     a count of what is covered cannot see what is not --- the same floor that
     cannot see a leak, arriving here as a boundary between file types that no
     document states, so there was no claim to check and no failure to notice.
@@ -4322,7 +4369,7 @@ def test_every_name_the_sources_cite_resolves_or_is_classified() -> None:
     What this does *not* do is keep its own list of exceptions. The
     classification the documents needed --- withdrawn, superseded, another
     project's, a value, a binder --- turns out to be the classification this
-    prose needs, with not one entry added: of 323 names cited here, eight
+    prose needs, with not one entry added: of 336 names cited here, eight
     do not resolve and all eight are already written down. That is worth stating,
     because it is evidence the table is about the project rather than about the
     documents, and a second table would have been a second thing to keep true.
@@ -4524,7 +4571,7 @@ def test_the_documents_claim_more_discharges_than_the_sources_do() -> None:
     module it lives in says so in its first line: *cross-module discharge
     pointers in the Lean sources*. That was where the rot had been found, so
     that was where the guard went. It was never where most of the claims are.
-    The Lean comments carry the word on 40 lines; this project's own documents
+    The Lean comments carry the word on 45 lines; this project's own documents
     carry it on 108 lines, across 20 files. Both readers take every line with
     the word on it rather than every line making the claim, so both numbers are
     upper bounds on claims and the comparison between them is the honest part:

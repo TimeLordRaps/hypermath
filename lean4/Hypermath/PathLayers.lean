@@ -222,7 +222,11 @@ def second : Trace Forward 1 2 := .cons rfl (.nil 2)
 
 theorem two_steps_retained (count : Nat) :
     (expand (0 + count) (iterateLift count 0 (compose 0 first second))).edges = [(0, 1), (1, 2)] := by
-  rw [composed_edges_preserved]
+  have preserved :
+      (expand (0 + count) (iterateLift count 0 (compose 0 first second))).edges =
+        (expand 0 first).edges ++ (expand 0 second).edges :=
+    composed_edges_preserved count 0 first second
+  rw [preserved]
   rfl
 
 theorem nested_paths_recovered (count : Nat) :

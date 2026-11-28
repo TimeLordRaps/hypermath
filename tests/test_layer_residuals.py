@@ -142,7 +142,7 @@ def test_a_layer_naming_one_of_its_own_rows_names_a_row_it_has() -> None:
     is checked here, and it is the part that a renumbering breaks first.
     """
     rows = census_rows()
-    assert sorted(rows) == [0, 1, 2, 3], sorted(rows)
+    assert sorted(rows) == [0, 1, 2, 3, 4], sorted(rows)
     seen: list[tuple[int, int, int]] = []
     wrong: list[str] = []
     for index, path in sorted(layer_paths().items()):
@@ -178,7 +178,7 @@ def test_an_inventory_cites_only_rows_that_open_a_residual() -> None:
     nothing is claiming a promise the layer never made.
     """
     opened = opened_residuals()
-    assert sorted(opened) == [0, 1, 2, 3], sorted(opened)
+    assert sorted(opened) == [0, 1, 2, 3, 4], sorted(opened)
     assert sum(len(here) for here in opened.values()) >= 15, opened
     for index in (0, 1, 2):
         assert opened[index], f"L{index} opens no residual at all"

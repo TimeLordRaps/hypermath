@@ -5,6 +5,7 @@
 -- L1  Relations   — ~~, =~, ≡ derived properties; deriver; D matrix
 -- L2  Operations  — +, additionally, DerivationPath, compose, reflexion
 -- L3  Ordinatics  — ordinal_limit, ordinal_succ; terminal self-derivation
+-- L4  Compositional — the compositional subuniverse, reflection, derivable-in
 --
 -- Source: https://github.com/TimeLordRaps/hypermath
 
@@ -12,6 +13,7 @@ import Hypermath.L0Ground
 import Hypermath.L1Relations
 import Hypermath.L2Operations
 import Hypermath.L3Ordinatics
+import Hypermath.L4Compositional
 import Hypermath.Observation
 import Hypermath.FiniteAction
 import Hypermath.GroundSyntax

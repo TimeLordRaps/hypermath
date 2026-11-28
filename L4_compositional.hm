@@ -1,0 +1,391 @@
+-- L4_compositional.hm
+-- Layer 4: Compositional
+-- hypermath | formal-universality
+--
+-- Sections:
+--   I   : Layer permits and prohibits
+--   II  : The compositional subuniverse — grounded derivation entries
+--   III : Membership — ground, the finite closure, and every member
+--   IV  : Closure under composition
+--   V   : Reflection — the self-quoting construction
+--   VI  : derivable-in — the quanta-bearing derivation relation
+--   VII : Self-representation — the Godelian property and its residual
+--   VIII: Graduation
+--   IX  : L4 self-kernel (structural census)
+-- Layer 3 was declared the terminal layer: "The universe is self-closed at L3.
+-- Self-derivation is ground-closure. No further layer necessary." That claim
+-- was a claim about self-derivation, and it is not the claim this layer makes.
+-- L0-L3 are about one derivation; L4 is about the *collection* of derivations
+-- and what that collection is closed under.
+--
+-- The user-declared architecture (2026-10-22) states that compositional
+-- subuniverses go inside hypermath L4, and that the consequences of
+-- compositionality include self-representation. This file is the source for
+-- that content. The declaration is USER_DECLARED; what the mechanization proves
+-- is the part that follows from the sixty-six reviewed kernel axioms, and
+-- nothing more.
+--
+-- Layer boundary: terminal layer. No layer above.
+--   L4 introduces no new kernel axiom. Everything below is derived from L0-L3
+--   declarations and from the finite trace machinery in L1 (D, DEntry,
+--   selfRead, dEntryCompose) and L2 (compose, pathGround). A new `axiom` in
+--   lean4/Hypermath/ breaks the reviewed assumption policy that
+--   `_baseline.py` pins, so this layer is written entirely as closes and
+--   derives over what already exists.
+--
+-- Which surface this layer uses, and why it is the trace surface:
+--
+--   L2 declares `compose` on `DerivationPath` with associativity and
+--   identity, and L2's own NC-3 calls that a monoid. But `compose` is an
+--   opaque parameter, and `pathStart`/`pathEnd` are uninterpreted source
+--   parameters with no law relating them to `compose` or to `pathGround`.
+--   The DerivationPath surface therefore cannot say which forms a path
+--   reaches: `pathStart pathGround = ground` is not derivable from the
+--   reviewed kernel. Probing this was the step that chose the surface.
+--
+--   The trace surface can. `DEntry` is a `Trace DStep`, so its endpoints are
+--   in the type, `dEntryEndpointIteration` recovers the endpoint as an
+--   iteration count, and `dEntryCompose` composes entries with matching
+--   endpoints. Groundedness is then a statement about a witness rather than
+--   about an opaque projection, and the composition closure is provable.
+--
+--   So the compositional subuniverse is built on `DEntry`.
+--
+-- Status: FORM for every derive below. One property cannot be derived from
+--   the reviewed kernel axioms and is named as an open obligation rather than
+--   as a discharged result: the Godelian completeness of the subuniverse.
+--   The derivation half of self-representation IS proved. The completeness
+--   half is a fixed-point claim about the collection, and a collection
+--   cannot discharge a fixed-point claim about itself without already
+--   assuming the fixed point. This is the same shape as the L3 finding that
+--   `selfDerivation` reduces to `driverCycleClaim`: a specific, nameable
+--   residual rather than a diffuse incompleteness.
+--
+--   P_4 = 24. N_4_atomic = 0 (no new primitives; the layer is a construction
+--     over L0-L3 declarations). G_4 = 4.
+--
+-- Maps to relations: groundedness is a witness at the `~~` orbit level; the
+--   landing condition of derivable-in is `=~`; `derives` is the `~=` tier
+--   that `derivable-in` abstracts.
+
+
+-- =============================================================================
+-- SECTION I: LAYER PERMITS AND PROHIBITS
+-- =============================================================================
+
+-- L3 graduation permits L4:
+--   (a) A collection of derivations, closed under the composition operation.
+--   (b) The ground element, as a member of that collection.
+--   (c) The reflection construction, as a derivation-level operation.
+--   (d) The quanta-bearing derivation relation, named as derivable-in.
+
+-- L3 graduation prohibits L4:
+--   (a) New kernel axioms. The reviewed assumption policy is sixty-six
+--       declarations and stays sixty-six.
+--   (b) Asserting that the subuniverse is complete in the Godelian sense.
+--       The self-representation property is stated as an obligation in
+--       Section VII.
+--   (c) Re-deriving L0-L3 results. This layer adds to them; it does not
+--       restate them.
+--   (d) Claiming that the terminal graduation of L3 is overturned. L3's
+--       terminal claim was about self-derivation, and it stands.
+
+
+-- =============================================================================
+-- SECTION II: THE COMPOSITIONAL SUBUNIVERSE
+-- A compositional subuniverse is a collection of derivations of the self-
+-- kernel which is closed under the composition operation, and which the
+-- self-kernel can represent completely. The object is a *set of derivations*,
+-- not a set of forms: what composes is a derivation, and the collection
+-- collects derivations.
+--
+-- The construction is deliberately minimal. It is the set of derivation
+-- entries that are *grounded* — that is, that start at a form in the finite
+-- closure of ground.
+-- =============================================================================
+
+opaque grounded-entry :: DEntry -> Prop
+    -- A derivation entry is grounded when its start is a form in the finite
+    -- closure of ground.
+    --
+    -- The start of the entry, not its end: groundedness is a statement about
+    -- where a derivation starts, and it is what makes the entry a derivation
+    -- *from the ground*.
+    --
+    -- The finite closure of ground is finite-apply-from-ground, closed at L3.
+    -- Nothing here is a new claim about the universe: groundedness is a
+    -- proposition about a witness.
+
+opaque compositional-subuniverse :: Prop
+    -- The compositional subuniverse: the collection of grounded derivation
+    -- entries.
+
+opaque member-of :: Form -> Prop
+    -- A form is a member of the compositional subuniverse when some grounded
+    -- derivation entry ends at it.
+    --
+    -- This is the reachability half of the subuniverse: the finite closure of
+    -- ground, extended along derivation entries.
+
+
+-- =============================================================================
+-- SECTION III: MEMBERSHIP
+-- =============================================================================
+
+derive subuniverse-inhabited as FORM:
+    -- The subuniverse is inhabited: the self-read at ground is grounded.
+    --
+    -- The witness is the self-read at ground, the zero-step trace at ground.
+
+derive ground-is-member as FORM:
+    -- Ground is a member of the compositional subuniverse.
+    --
+    -- The witness is the self-read at ground, which is grounded because ground
+    -- is in its own finite closure at zero applications.
+    --
+    -- This is the member-side fact, and it does not depend on the composition
+    -- closure: the ground element is in the collection whether or not the
+    -- collection is closed.
+
+derive finite-closure-is-members as FORM:
+    -- Every form in the finite closure of ground is a member.
+    --
+    -- The finite closure of ground is the collection's base: a form reached by
+    -- a finite number of applications from ground is reached by a grounded
+    -- entry.
+
+derive every-member-is-grounded-derivation as FORM:
+    -- Every member of the subuniverse is reachable from ground by a grounded
+    -- derivation entry.
+    --
+    -- This is the *derivation* half of the Godelian self-representation
+    -- property, and it is a restatement of the membership condition at the
+    -- entry level. The *completeness* half is in Section VII.
+
+derive grounded-entry-reaches-finite-closure as FORM:
+    -- A grounded derivation reaches a form in the finite closure of ground.
+    --
+    -- This is the key transport fact of the layer. A grounded entry starts at a
+    -- finite iterate of ground, and its endpoint is that iterate advanced by the
+    -- entry's own length. So the endpoint is also a finite iterate of ground.
+    --
+    -- The count is n plus the entry's length, and the arithmetic is the
+    -- host-level iteration-addition lemma that already exists for this purpose.
+
+derive every-member-is-in-finite-closure as FORM:
+    -- Every member of the subuniverse is in the finite closure of ground.
+    --
+    -- The self-representation property, in the direction the kernel supports: a
+    -- member of the compositional subuniverse is a finite iterate of ground, so
+    -- the collection does not reach outside the ground's own finite orbit.
+
+
+-- =============================================================================
+-- SECTION IV: CLOSURE UNDER COMPOSITION
+-- =============================================================================
+
+derive subuniverse-closed-under-composition as FORM:
+    -- The compositional subuniverse is closed under composition.
+    --
+    -- The composition of two grounded entries is a grounded entry, because the
+    -- composed entry starts where the first one started.
+    --
+    -- This is the closure obligation, discharged. It is discharged here and
+    -- not in L2 because L2's compose is the opaque DerivationPath operation,
+    -- whose endpoint projections carry no laws; the trace surface's
+    -- dEntryCompose has its endpoints in the type, so the composed entry's
+    -- start is the first entry's start by construction.
+
+
+-- =============================================================================
+-- SECTION V: REFLECTION
+-- Reflection is the construction of a self-quoting element: a form that names
+-- itself, `t = Quote(t)`. It is not a new operation on forms; it is a
+-- *derivation-level* construction, and the form it produces is a member of the
+-- subuniverse because the reflected entry is a grounded derivation entry.
+--
+-- The reflection *bits* move here from the Language Calculus, where the
+-- quotation-graph construction lives. What moves is the operation's place in
+-- the derivation order and its membership property; the grammar-level
+-- machinery stays where it is.
+-- =============================================================================
+
+opaque reflection-entry :: DEntry -> DEntry
+    -- The reflection entry at a derivation: the self-read composed with the
+    -- entry it reflects.
+
+derive reflection-is-grounded as FORM:
+    -- A reflection is grounded whenever the entry it reflects is grounded.
+    --
+    -- The reflected entry starts where the reflected entry starts, so
+    -- groundedness is preserved.
+
+derive reflection-is-a-member as FORM:
+    -- A grounded reflection is a member of the compositional subuniverse.
+    --
+    -- The witness is the reflected entry: it starts at the same grounded
+    -- start, and it ends at the same end.
+
+
+-- =============================================================================
+-- SECTION VI: derivable-in
+-- `derivable-in` is the quanta-bearing derivation relation: y is derivable
+-- from x in exactly n applications, landing at `=~`. It is the surface that
+-- L1's `derives` abstracts from, and it is here so that the relation has one
+-- home rather than two: it was previously carried as a domain tag in
+-- metamathethicology, which is a combination field and is not the right owner
+-- of a kernel relation.
+-- =============================================================================
+
+opaque derivable-in :: Nat -> Form -> Form -> Prop
+    -- `derivable-in`: y is derivable from x in exactly n applications.
+
+derive derivable-in-is-derives-in as FORM:
+    -- derivable-in and L1's derives-in are the same relation.
+    --
+    -- The name is new; the content is L1's DerivesIn, and the two are the same
+    -- relation, so the new name introduces no new mathematics.
+
+derive derives-is-abstraction-of-derivable-in as FORM:
+    -- `derives` is exactly the abstraction of `derivable-in`.
+    --
+    -- A quanta-bearing witness yields the abstract relation, and the abstract
+    -- relation is exactly the image of that map.
+
+derive derivable-in-forgets-quanta as FORM:
+    -- The abstraction forgets quanta: two witnesses at different quanta give
+    -- the same abstract fact. This is what places `derives` at the abstraction
+    -- tier rather than the congruence tier.
+
+derive ground-derives-itself as FORM:
+    -- Ground derives itself at zero quanta: the subuniverse's base element is
+    -- its own derivation.
+
+derive d-entry-yields-derivable-in as FORM:
+    -- A derivation entry yields a quanta-bearing derivable-in witness, with the
+    -- endpoint's substance as the landing condition.
+
+
+-- =============================================================================
+-- SECTION VII: SELF-REPRESENTATION
+-- The Godelian property: the compositional subuniverse can be completely
+-- represented *within* the self-kernel, because the external self-kernel is
+-- itself definable and self-representational.
+--
+-- What the kernel supports is the *derivation* half: a member of the
+-- subuniverse is a derivation from ground, witnessed by the path it carries.
+-- What the kernel does not support is the *completeness* half: that the
+-- subuniverse represents itself entirely.
+-- =============================================================================
+
+derive every-member-is-derived-from-ground as FORM:
+    -- Every member of the subuniverse is derivable from ground.
+    --
+    -- A member is a finite iterate of ground, and ground derives every finite
+    -- iterate of itself. This is the derivation-side self-representation
+    -- property, and it is the strongest statement about members that the
+    -- reviewed kernel supports.
+
+opaque subuniverse-completeness-obligation :: Prop
+    -- The Godelian completeness obligation, stated and not discharged.
+    --
+    -- The completeness half — that the representation loses nothing — is a
+    -- fixed-point claim about the subuniverse, and a subuniverse cannot
+    -- discharge a fixed-point claim about itself without already assuming the
+    -- fixed point.
+    --
+    -- The obligation and the proved derivation half have the same *shape*. They
+    -- are two names for one form of statement, so the gap between them is
+    -- visible as exactly the difference between the two claims rather than as
+    -- an absence.
+
+
+-- =============================================================================
+-- SECTION VIII: GRADUATION
+-- =============================================================================
+
+graduation L3 -> L4:
+    name: "compositional-subuniverse-is-closed"
+
+    -- The self-derivation target of L3 is unchanged by this layer. L4 adds a
+    -- collection over derivations; it does not discharge the cycle that
+    -- selfDerivation_iff_driverCycleClaim reduces the L3 target to.
+    --
+    -- The layer also does not close L0's seven executive opaques. Those are
+    -- closed at L0/L1 by the close-family already in the corpus, and what
+    -- remains open is the *content* of the closes, not their presence.
+    --
+    --   NC-1: The collection is closed under the composition operation.
+    --         Without this: the collection is not a subuniverse, and
+    --         compositionality has no content to point at.
+    --   NC-2: The collection contains the ground element.
+    --         Without this: the collection has no base, and nothing in it is
+    --         a derivation *from* anything.
+    --   NC-3: Every member of the collection is a derivation from ground.
+    --         Without this: the collection is not self-representational, and
+    --         the user-declared consequence of compositionality does not hold.
+    --   NC-4: The layer introduces no new kernel axiom.
+    --         The reviewed assumption policy is sixty-six declarations and
+    --         stays sixty-six.
+    --
+    --   The Godelian completeness of the collection is NOT among these. It is
+    --   recorded as subuniverse-completeness-obligation in Section VII, and
+    --   it is a fixed-point claim about the collection that the collection
+    --   cannot discharge about itself.
+    --
+    graduation-status: FORM
+
+
+-- =============================================================================
+-- SECTION IX: L4 SELF-KERNEL
+-- P_4 = 24 numbered steps.
+-- N_4_atomic = 0.
+-- =============================================================================
+
+derive L4-self-kernel as FORM:
+
+    -- ── SECTION I: LAYER BOUNDARY ─────────────────────────────────────────
+    step 1: permits(L4) from L3 graduation — a collection of derivations, the ground element, reflection, and the quanta-bearing relation. FORM.
+    step 2: prohibits(L4) from L3 graduation — no new kernel axioms, no completeness claim, no re-derivation of L0-L3. FORM.
+
+    -- ── SECTION II: THE COMPOSITIONAL SUBUNIVERSE ─────────────────────────
+    step 3:  opaque(grounded-entry)            — groundedness of a derivation entry. FORM.
+    step 4:  opaque(compositional-subuniverse) — the collection of grounded entries. FORM.
+    step 5:  opaque(member-of)                 — reachability by a grounded entry. FORM.
+
+    -- ── SECTION III: MEMBERSHIP ───────────────────────────────────────────
+    step 6:  derive(subuniverse-inhabited)           — the self-read at ground witnesses the collection. FORM.
+    step 7:  derive(ground-is-member)                — ground is in the collection. FORM.
+    step 8:  derive(finite-closure-is-members)       — the finite closure is the collection's base. FORM.
+    step 9:  derive(every-member-is-grounded-derivation) — the derivation half of self-representation. FORM.
+    step 10: derive(grounded-entry-reaches-finite-closure) — the transport fact of the layer. FORM.
+    step 11: derive(every-member-is-in-finite-closure) — the collection stays inside ground's orbit. FORM.
+
+    -- ── SECTION IV: CLOSURE ───────────────────────────────────────────────
+    step 12: derive(subuniverse-closed-under-composition) — the composition closure, discharged. FORM.
+             -- The Godelian completeness of the collection is NOT discharged.
+             -- It is recorded as subuniverse-completeness-obligation in
+             -- Section VII and is a fixed-point claim the collection cannot
+             -- make about itself. See the CORRECTIONS note below.
+
+    -- ── SECTION V: REFLECTION ─────────────────────────────────────────────
+    step 13: opaque(reflection-entry)            — the self-quoting construction. FORM.
+    step 14: derive(reflection-is-grounded)      — groundedness is preserved. FORM.
+    step 15: derive(reflection-is-a-member)      — a grounded reflection is a member. FORM.
+
+    -- ── SECTION VI: derivable-in ──────────────────────────────────────────
+    step 16: opaque(derivable-in)                    — the quanta-bearing relation. FORM.
+    step 17: derive(derivable-in-is-derives-in)      — the new name and L1's name agree. FORM.
+    step 18: derive(derives-is-abstraction-of-derivable-in) — derives abstracts derivable-in. FORM.
+    step 19: derive(derivable-in-forgets-quanta)     — the abstraction is genuinely forgetful. FORM.
+    step 20: derive(ground-derives-itself)           — ground derives itself at zero quanta. FORM.
+    step 21: derive(d-entry-yields-derivable-in)     — an entry yields a quanta-bearing witness. FORM.
+
+    -- ── SECTION VII: SELF-REPRESENTATION ─────────────────────────────────
+    step 22: derive(every-member-is-derived-from-ground) — the derivation half, proved. FORM.
+    step 23: opaque(subuniverse-completeness-obligation) — the completeness half, named. OPEN.
+             -- NOT discharged. A fixed-point claim about the collection
+             -- cannot be discharged by the collection.
+
+    -- ── SECTION VIII: GRADUATION ─────────────────────────────────────────
+    step 24: graduation(L3 -> L4) — the L3 self-derivation target is unchanged. FORM.

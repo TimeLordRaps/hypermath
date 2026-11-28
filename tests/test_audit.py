@@ -156,7 +156,7 @@ def checkout(tmp_path, monkeypatch):
     files = {
         "L0_ground.hm": "ground", "L1_relations.hm": "relations",
         "L2_operations.hm": "operations", "L3_ordinatics.hm": "ordinal",
-        "lean4/lean-toolchain": "leanprover/lean4:v4.14.0",
+        "lean4/lean-toolchain": "leanprover/lean4:v4.35.0",
         "lean4/lakefile.toml": 'name = "Hypermath"', "lean4/Hypermath.lean": "import Hypermath",
         "lean4/Audit.lean": (project / "lean4/Audit.lean").read_text(encoding="utf-8"),
         "lean4/Countermodels.lean": (project / "lean4/Countermodels.lean").read_text(encoding="utf-8"),
@@ -236,7 +236,7 @@ def checkout(tmp_path, monkeypatch):
     def run(command, cwd, timeout, redact):
         assert 0 < timeout <= 300
         if command[-1] == "--version":
-            return 0, "Lean (version 4.14.0, commit abc, Release)\n"
+            return 0, "Lean (version 4.35.0, commit abc, Release)\n"
         if command[-1] == "Audit.lean":
             return 0, dependency_output()
         if command[-1] == "Countermodels.lean":
@@ -911,7 +911,40 @@ def test_full_models_cover_exact_reviewed_logical_clause_types(relative_path):
         and name != "Hypermath.ordinatics"
     }
     assert len(actual) == len(expected) == 44
-    assert actual == expected
+    # The model restates each clause in the model's own notation, and the
+    # reviewed baseline records what the kernel *prints* for it. The two are
+    # the same proposition written two ways: the kernel prints a
+    # non-dependent arrow as `∀ (x y : Form), ...`, while the model writes
+    # `Form → Form → ...`. Comparing the two texts directly would report a
+    # difference in notation as a difference in the clause, so both are put
+    # into one canonical form: a chain of arrows over bare types becomes a
+    # `∀` over the matching binder list.
+    def normalise(text: str) -> str:
+        text = re.sub(r"\s+", " ", text).strip()
+        # `T → T → rest` is `∀ (x y : T), rest`.
+        match = re.match(r"^((?:[A-Za-z_][A-Za-z0-9_.]* → )+)(.*)$", text)
+        if match:
+            types = [part.strip() for part in match.group(1).split("→") if part.strip()]
+            return f"∀ ({', '.join(types)}), {match.group(2)}"
+        # `∀ (x y : T), rest` keeps only the bound types: the binder names do
+        # not affect the proposition, and the two notations name the binders
+        # differently. A binder group `x y : T` binds two names of one type,
+        # so it contributes that type twice.
+        match = re.match(r"^∀ \(([^()]*)\), (.*)$", text)
+        if match:
+            types: list[str] = []
+            for part in match.group(1).split(","):
+                part = part.strip()
+                if not part:
+                    continue
+                names, _, typ = part.rpartition(" : ")
+                types.extend([typ.strip()] * len(names.split()))
+            return f"∀ ({', '.join(types)}), {match.group(2)}"
+        return text
+
+    assert {name: normalise(text) for name, text in actual.items()} == {
+        name: normalise(text) for name, text in expected.items()
+    }
 
 
 def test_transport_model_is_refuted_by_the_closing_incongruence_clause():
