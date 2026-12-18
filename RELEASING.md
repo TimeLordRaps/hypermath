@@ -2,7 +2,7 @@
 
 Public releases are built only from a commit already present on the canonical public repository.
 Base release checks do not require Verifier Standard. CI still builds Lean and checks
-the native audit, and no Verifier receipt or certification is implied. The optional
+the native audit and surface replay. No Verifier receipt or certification is implied. The optional
 Verifier integration stays pinned to 2.0.0. Run its integration checks separately
 with the manually dispatched conformance workflow after that dependency is available.
 
@@ -15,7 +15,7 @@ exact, publicly resolvable commit.
 2. From a clean checkout of that commit, run:
 
    ```bash
-   python -m pytest -q --ignore=tests/test_vstd.py
+   python -m pytest -q --ignore=tests/test_vstd.py --ignore=tests/test_layer_graph.py
    python -m compileall -q src scripts
    ```
 

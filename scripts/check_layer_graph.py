@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from hypermath_foundations._surface import SurfaceRejected  # noqa: E402
+from hypermath_foundations._surface import LeanSurfaceRunner, SurfaceRejected  # noqa: E402
 from hypermath_foundations.layer_graph import LayerGraph, LayerSupportMechanism  # noqa: E402
 from hypermath_foundations.vstd import _bytes, _digest, _portable, _verifier  # noqa: E402
 
@@ -78,11 +78,60 @@ def tampered_support(builder, result, target, alteration):
             "evidence_payloads": store.export_base64((reference,))}
 
 
+def lean_rejections(runner, ground):
+    failures = {}
+    for name, surface in [
+        ("invalid-projection", invalid_projection(ground)),
+        ("wrong-layer", {**ground, "layer": 1}),
+        ("trailing-code", {**ground, "code": ground["code"] + "0"}),
+    ]:
+        try:
+            runner.call("inspect", [surface])
+        except SurfaceRejected:
+            failures[name] = {"rejected": True, "surface": surface}
+            print(f"PASS: {name} rejected", flush=True)
+        else:
+            raise AssertionError(f"{name} was not rejected")
+    return failures
+
+
+def native_only(root, output, timeout):
+    """Run actual Lean operations without constructing any Verifier objects."""
+    runner = LeanSurfaceRunner(root, timeout=timeout)
+    (output / "audit.json").write_bytes(_bytes(runner.audit) + b"\n")
+    steps = [
+        ("ground", "primitive", (), "groundSelf", 0),
+        ("difference", "primitive", (), "diff", 0),
+        ("first", "lift", ("ground",), "", 1),
+        ("second", "lift", ("difference",), "", 1),
+        ("composed", "compose", ("first", "second"), "", 1),
+        ("repeated", "compose", ("first", "first"), "", 1),
+        ("raised", "lift", ("composed",), "", 2),
+    ]
+    surfaces = {}
+    for name, op, operands, rule, layer in steps:
+        surface = runner.call(op, [surfaces[key] for key in operands], rule=rule)["surface"]
+        assert surface["layer"] == layer
+        surfaces[name] = surface
+    assert len({_digest(_bytes(value)) for value in surfaces.values()}) == len(steps)
+    for name, op, operands, rule, _ in steps:
+        assert runner.call(op, [surfaces[key] for key in operands], rule=rule)["surface"] == surfaces[name]
+    failures = lean_rejections(runner, surfaces["ground"])
+    runner.assert_current()
+    evidence = {"mode": "native_only", "coordinate": runner.coordinate, "surfaces": surfaces,
+                "replayed_operations": len(steps), "negative_checks": failures}
+    _portable(evidence)
+    (output / "native-surfaces.json").write_bytes(_bytes(evidence) + b"\n")
+    print("PASS: seven Lean operations replayed, three malformed surfaces rejected; no Verifier receipt",
+          flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="build/layer-graph")
     parser.add_argument("--timeout", type=int, default=60)
     parser.add_argument("--clean", action="store_true", help="clean output directory if it exists")
+    parser.add_argument("--native-only", action="store_true", help="run Lean without Verifier")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     relative = Path(args.output)
@@ -95,6 +144,9 @@ def main():
     if output.exists() and any(output.iterdir()):
         parser.error("output directory must be absent or empty; use --clean or choose a fresh directory")
     output.mkdir(parents=True, exist_ok=True)
+    if args.native_only:
+        native_only(root, output, args.timeout)
+        return
     vstd = _verifier()
     print("START source audit and real Lean surface runner", flush=True)
     builder = LayerGraph(root, timeout=args.timeout)
@@ -128,19 +180,7 @@ def main():
         print(f"START reject {name} while preserving the graph input set", flush=True)
         failures[name] = tampered_support(builder, result, target, name)
         print(f"PASS: {name} rejected after rebinding graph and evidence digests", flush=True)
-    for name, surface in [
-        ("invalid-projection", invalid_projection(builder.surfaces[ground])),
-        ("wrong-layer", {**builder.surfaces[ground], "layer": 1}),
-        ("trailing-code", {**builder.surfaces[ground], "code": builder.surfaces[ground]["code"] + "0"}),
-    ]:
-        print(f"START reject {name} in the real Lean checker", flush=True)
-        try:
-            builder.runner.call("inspect", [surface])
-        except SurfaceRejected:
-            failures[name] = {"rejected": True, "surface": surface}
-        else:
-            raise AssertionError(f"{name} was not rejected")
-        print(f"PASS: {name} rejected", flush=True)
+    failures.update(lean_rejections(builder.runner, builder.surfaces[ground]))
     builder.runner.assert_current()
     _portable(failures)
     (output / "negative-evidence.json").write_bytes(_bytes(failures) + b"\n")

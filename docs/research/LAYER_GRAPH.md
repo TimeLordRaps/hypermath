@@ -130,3 +130,8 @@ interpretation, limit stages, arithmetic-truth coverage, and novelty remain
 separate obligations. A graph that preserves this finite checking evidence
 does not yet generate new logical structures or establish the intended
 "formally closed-like" arithmetic.
+
+Base CI runs the same entry point with `--native-only`. That mode independently
+replays finite Lean surface operations and malformed-input checks without producing
+a Verifier ledger or receipt. The optional exact-pin integration lane runs the
+full serialized ledger replay and rebound tampering checks.

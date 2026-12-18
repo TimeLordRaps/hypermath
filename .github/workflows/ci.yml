@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install ".[test]"
-      - run: python -m pytest -q --ignore=tests/test_vstd.py
+      - run: python -m pytest -q --ignore=tests/test_vstd.py --ignore=tests/test_layer_graph.py
 
   stdlib-smoke:
     runs-on: ubuntu-latest
@@ -167,9 +167,9 @@ jobs:
           path: hypermath/build/native-audit-integrity/
           if-no-files-found: error
           retention-days: 90
-      - name: Check finite layer graph operations and serialized support replay
+      - name: Check native finite surface construction and replay
         run: >-
-          python -u scripts/check_layer_graph.py --output build/native-layer-graph
+          python -u scripts/check_layer_graph.py --native-only --output build/native-layer-graph
           --timeout 60
       - name: Retain finite layer graph evidence
         if: always()
@@ -205,11 +205,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install ".[test,verification]"
-      - run: python -m pytest -q tests/test_vstd.py
+      - run: python -m pytest -q tests/test_vstd.py tests/test_layer_graph.py
       - run: python -u scripts/setup_lean.py
       - name: Build Lean 4 formalization
         run: lake -v build
         working-directory: hypermath/lean4
+      - name: Replay serialized Verifier layer graph and reject rebound tampering
+        run: python -u scripts/check_layer_graph.py --output build/verifier-layer-graph
+      - name: Retain Verifier layer graph evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: verifier-layer-graph-evidence
+          path: hypermath/build/verifier-layer-graph/
+          if-no-files-found: error
+          retention-days: 90
       - name: Recompute, bind evidence, and require self-derivation and completeness
         run: >-
           python -u scripts/check_foundation.py --require-self-derivation
