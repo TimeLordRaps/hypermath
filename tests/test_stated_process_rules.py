@@ -17,6 +17,7 @@ import ast
 import re
 from pathlib import Path
 
+import pytest
 from _docstring_counts import _states
 
 REPO = Path(__file__).resolve().parents[1]

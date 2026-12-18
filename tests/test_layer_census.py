@@ -48,8 +48,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from test_layer_language import (CARRIES_NO_NAME, INTRODUCES, STATEMENT,
-                                 _statements, layer_files)
+from test_layer_language import CARRIES_NO_NAME, INTRODUCES, STATEMENT, _statements, layer_files
 
 REPO = Path(__file__).resolve().parents[1]
 

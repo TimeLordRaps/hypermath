@@ -30,7 +30,7 @@ def report():
     inventory = {"L0_ground.hm": hashlib.sha256(b"source fixture").hexdigest()}
     return {
         "format": "hypermath-audit-1",
-        "runner": {"name": "hypermath-foundations", "version": "0.1.0"},
+        "runner": {"name": "hypermath-foundations", "version": "0.1.1"},
         "subject": {
             "repository": "https://github.com/TimeLordRaps/hypermath.git",
             "revision": "1" * 40,

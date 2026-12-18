@@ -21,22 +21,27 @@ from pathlib import Path
 
 import pytest
 
-from hypermath_foundations._baseline import PROVED_DECLARATIONS, TRANSFINITE_CLAUSES
-from test_family_neighbourhood import foreign_citations
-from hypermath_foundations._inventory import SOURCE_PARAMETERS
-from hypermath_foundations._reports import PROBE_TARGETS
+# The instrument that holds a docstring against what its guard measures. It
+# lived here, and so every docstring it could reach was in this file.
+from _docstring_counts import NUMBER_NAMES, _spelled, _states
 
 # Lean's own roots, classified once in the module that first needed them. Two
 # guards asking "is this name this repository's?" should not answer it twice.
 from test_discharge_pointers import (
-    FOREIGN_ROOTS, UNREAD_TREES, Source, _lean_files, cited_names,
-    retired_names)
-from test_stated_process_rules import agents_rubric, template_rubric
+    FOREIGN_ROOTS,
+    UNREAD_TREES,
+    Source,
+    _lean_files,
+    cited_names,
+    retired_names,
+)
+from test_family_neighbourhood import foreign_citations
 from test_layer_language import layer_names
+from test_stated_process_rules import agents_rubric, template_rubric
 
-# The instrument that holds a docstring against what its guard measures. It
-# lived here, and so every docstring it could reach was in this file.
-from _docstring_counts import NUMBER_NAMES, _spelled, _states
+from hypermath_foundations._baseline import PROVED_DECLARATIONS, TRANSFINITE_CLAUSES
+from hypermath_foundations._inventory import SOURCE_PARAMETERS
+from hypermath_foundations._reports import PROBE_TARGETS
 
 REPO = Path(__file__).resolve().parents[1]
 LAYERS = REPO / "lean4" / "Hypermath"
@@ -1503,8 +1508,7 @@ def test_every_countermodel_report_has_a_pinned_cost() -> None:
     table now says what each of the reports costs, and these are the shapes it
     has.
     """
-    from hypermath_foundations._reports import (
-        COUNTERMODEL_DEPENDENCIES, COUNTERMODEL_TARGETS)
+    from hypermath_foundations._reports import COUNTERMODEL_DEPENDENCIES, COUNTERMODEL_TARGETS
 
     assert set(COUNTERMODEL_DEPENDENCIES) == set(COUNTERMODEL_TARGETS)
     assert len(COUNTERMODEL_TARGETS) == sum(COUNTERMODEL_COSTS.values())
@@ -2619,8 +2623,7 @@ def test_the_layer_stack_consumes_downwards_and_never_upwards() -> None:
     it had never been measured --- the import graph was the only evidence, and
     an import is permission to use, not use.
     """
-    from hypermath_foundations._reports import (
-        LAYER_CONSUMPTION_SUPPORT, LAYER_FILE_ORDER)
+    from hypermath_foundations._reports import LAYER_CONSUMPTION_SUPPORT, LAYER_FILE_ORDER
 
     for site, sources in LAYER_CONSUMPTION_SUPPORT.items():
         assert sources, f"{site} is listed with no sources"
@@ -2653,8 +2656,7 @@ def test_the_layer_stack_is_a_chain_and_the_measure_says_so() -> None:
     whether `L1Relations` reached `L2Operations` and not whether the reverse
     held.
     """
-    from hypermath_foundations._reports import (
-        LAYER_CONSUMPTION_SUPPORT, LAYER_FILE_ORDER)
+    from hypermath_foundations._reports import LAYER_CONSUMPTION_SUPPORT, LAYER_FILE_ORDER
 
     order = LAYER_FILE_ORDER
     for index, layer in enumerate(order):
@@ -2747,8 +2749,7 @@ def test_the_milestone_costs_stay_inside_the_layers_they_may_consume() -> None:
     here rather than in neither.
     """
     from hypermath_foundations._baseline import PROVED_DEPENDENCIES
-    from hypermath_foundations._reports import (
-        LAYER_AXIOM_HOME, LAYER_CONSUMPTION_SUPPORT)
+    from hypermath_foundations._reports import LAYER_AXIOM_HOME, LAYER_CONSUMPTION_SUPPORT
 
     declared = _public_declarations()
     for name, dependencies in PROVED_DEPENDENCIES.items():
@@ -2839,8 +2840,7 @@ def test_the_explained_clause_is_one_the_sweep_found_idle() -> None:
     which is what lets the explanation be read as part of the development
     rather than as something bought with a principle.
     """
-    from hypermath_foundations._reports import (
-        COUNTERMODEL_DEPENDENCIES, LAYER_UNCONSUMED)
+    from hypermath_foundations._reports import COUNTERMODEL_DEPENDENCIES, LAYER_UNCONSUMED
 
     assert IDLE_CLAUSE in LAYER_UNCONSUMED, LAYER_UNCONSUMED
 
@@ -2896,8 +2896,7 @@ def test_the_consumed_form_closure_clause_is_the_weaker_one() -> None:
     both are clauses about form closure, and the equivalence between them holds
     whichever is spent.
     """
-    from hypermath_foundations._reports import (
-        COUNTERMODEL_DEPENDENCIES, LAYER_UNCONSUMED)
+    from hypermath_foundations._reports import COUNTERMODEL_DEPENDENCIES, LAYER_UNCONSUMED
 
     assert IDLE_CLOSURE in LAYER_UNCONSUMED, LAYER_UNCONSUMED
     assert SPENT_CLOSURE not in LAYER_UNCONSUMED, LAYER_UNCONSUMED
@@ -2932,8 +2931,11 @@ def test_no_declared_name_is_both_idle_and_spent_once() -> None:
     reviewed by hand and read as independent facts.
     """
     from hypermath_foundations._reports import (
-        LAYER_AXIOM_HOME, LAYER_DECLARATION_HOME, LAYER_SPENT_ONCE,
-        LAYER_UNCONSUMED)
+        LAYER_AXIOM_HOME,
+        LAYER_DECLARATION_HOME,
+        LAYER_SPENT_ONCE,
+        LAYER_UNCONSUMED,
+    )
 
     assert len(LAYER_SPENT_ONCE) == SPENT_ONCE_COUNT, LAYER_SPENT_ONCE
     assert set(LAYER_SPENT_ONCE) <= set(LAYER_AXIOM_HOME), LAYER_SPENT_ONCE
@@ -3027,8 +3029,11 @@ def test_one_declared_name_is_held_only_by_an_admission() -> None:
     six counted by proof, and the difference is this name.
     """
     from hypermath_foundations._reports import (
-        LAYER_AXIOM_HOME, LAYER_HELD_ONLY_BY_ADMISSION, LAYER_SPENT_ONCE,
-        LAYER_UNCONSUMED)
+        LAYER_AXIOM_HOME,
+        LAYER_HELD_ONLY_BY_ADMISSION,
+        LAYER_SPENT_ONCE,
+        LAYER_UNCONSUMED,
+    )
 
     assert set(LAYER_HELD_ONLY_BY_ADMISSION) <= set(LAYER_AXIOM_HOME)
     overlap = sorted(set(LAYER_HELD_ONLY_BY_ADMISSION) & set(LAYER_UNCONSUMED))
@@ -3126,8 +3131,11 @@ def test_the_theory_is_confined_to_five_files() -> None:
     would leave every previously pinned fact intact.
     """
     from hypermath_foundations._reports import (
-        LAYER_CONSUMPTION_SUPPORT, LAYER_DECLARATION_HOME, LAYER_FILE_ORDER,
-        LAYER_WHOLLY_CONSUMING)
+        LAYER_CONSUMPTION_SUPPORT,
+        LAYER_DECLARATION_HOME,
+        LAYER_FILE_ORDER,
+        LAYER_WHOLLY_CONSUMING,
+    )
 
     assert len(set(LAYER_DECLARATION_HOME.values())) == SWEPT_FILES
 
@@ -3489,9 +3497,14 @@ def test_no_declared_name_is_used_only_across_the_seam():
     to say so. Without that, deleting the computation would pass.
     """
     from hypermath_foundations._reports import (
-        LAYER_AXIOM_HOME, LAYER_BRIDGE_VOCABULARY, LAYER_DECLARATION_HOME,
-        LAYER_SEAM_ONLY, LAYER_UNCONSUMED, LAYER_WHOLLY_CONSUMING,
-        layer_consumption_shape)
+        LAYER_AXIOM_HOME,
+        LAYER_BRIDGE_VOCABULARY,
+        LAYER_DECLARATION_HOME,
+        LAYER_SEAM_ONLY,
+        LAYER_UNCONSUMED,
+        LAYER_WHOLLY_CONSUMING,
+        layer_consumption_shape,
+    )
 
     assert LAYER_SEAM_ONLY == (), LAYER_SEAM_ONLY
 
@@ -4059,7 +4072,7 @@ def test_every_path_the_documents_cite_is_one_that_exists() -> None:
     depends on and does not contain. And one is cited by three documents
     precisely because it does not exist, which the guard below holds.
 
-    So 207 of the 212 paths the documents cite resolve, and each of the five
+    So 208 of the 213 paths the documents cite resolve, and each of the five
     that do not is classified. Five are pinned below with the reason. The sixth
     arrived afterwards and is classified by a different mechanism, because it
     is a different kind of thing: `P0_shadow_ground.hm` is a file `hyperlogic`

@@ -25,27 +25,26 @@ from hypermath_foundations._baseline import (
 from hypermath_foundations._inventory import SOURCE_PARAMETERS, lean_code
 from hypermath_foundations._reports import (
     ACTION_COUNTERMODEL_DEPENDENCIES,
-    TARGET_AT_LIMIT_DEPENDENCIES,
     COUNTERMODEL_DEPENDENCIES,
-    COUNTERMODEL_TARGETS,
     DEPENDENCY_TARGETS,
     FULL_MODEL_DEPENDENCIES,
     GROUND_DERIVATION_DEPENDENCIES,
     GROUND_SYNTAX_DEPENDENCIES,
-    LAYERED_DERIVATION_DEPENDENCIES,
     LAYER_AXIOM_HOME,
+    LAYER_BRIDGE_VOCABULARY,
     LAYER_CONSUMPTION_SUPPORT,
     LAYER_DECLARATION_HOME,
-    LAYER_BRIDGE_VOCABULARY,
     LAYER_HELD_ONLY_BY_ADMISSION,
     LAYER_SPENT_ONCE,
-    LAYER_WHOLLY_CONSUMING,
     LAYER_UNCONSUMED,
+    LAYER_WHOLLY_CONSUMING,
+    LAYERED_DERIVATION_DEPENDENCIES,
     OBSERVATION_DEPENDENCIES,
     RECORD_ENCODING_DEPENDENCIES,
     RECORD_MACHINE_DEPENDENCIES,
     REPOSITORY,
     TARGET,
+    TARGET_AT_LIMIT_DEPENDENCIES,
     TRACE_CHECK_TARGETS,
 )
 
@@ -75,7 +74,7 @@ def countermodel_output():
     lines = []
     for name, dependencies in COUNTERMODEL_DEPENDENCIES.items():
         if dependencies:
-            lines.append(f"'{name}' depends on axioms: [{", ".join(dependencies)}]")
+            lines.append(f"'{name}' depends on axioms: [{', '.join(dependencies)}]")
         else:
             lines.append(f"'{name}' does not depend on any axioms")
     return "\n".join(lines)

@@ -1634,7 +1634,7 @@ be independent of the declared clauses, and the prose now says which is which.
   names already are, and the tree named has to be one of the repository's own
   two accounts --- or the precursor, which is anchored by the commit it forked
   from. That anchor is the one part of *elsewhere* this repository can check,
-  and it checks out: `819f685`, dated as the note dates it.
+  and its original commit object and date are verifiable from the precursor archive.
 - **Mention is not attribution, and the word boundary has to stop at the
   underscore.** Every sibling in the register is also a word this repository
   uses about itself, and one of them is a clause name, an axiom and a layer
@@ -2465,6 +2465,15 @@ be independent of the declared clauses, and the prose now says which is which.
   declaration, if a repository-qualified name in prose does not resolve, or if
   an admission does not state whether it is independent, open, underivable, or
   closed elsewhere by a named theorem that is not itself admitted.
+
+## 0.1.1 - 2026-12-17
+
+Local release candidate; not published.
+
+- Prepare a replacement distribution for the deleted PyPI 0.1.0 release.
+- Fix Python 3.10-compatible report formatting and restore lint checks.
+- Separate the base release and native Lean checks from optional Verifier receipts.
+  Receipt generation still requires Verifier Standard 2.0.0.
 
 ## 0.1.0 - 2026-09-17
 

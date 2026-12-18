@@ -11,7 +11,11 @@ had neither. This note is the refusal, with the measurement behind it.
 A layer below L0 — the "shadow ground" — whose objects are the field's own
 oppositions: pairs that are similar and not identical, taken as generators
 rather than as errors. A draft of it exists in an unpublished precursor tree
-that forked from this repository at `819f685` on 2026-04-16. It declares a
+that forked from this repository at `819f6856101c91fb3f0f4d25126e2f7329137b53` on 2026-04-16.
+The public history was consolidated; the original commit object is retained in
+[the precursor archive](references/precursor/hypermath-fork-commit.json).
+This records the historical coordinate, not a checked proof or restoration of
+its tree and parent history. The draft declares a
 `P0Form` kind, a `ParadoxHole` kind, a `pigeonhole(x, y)` primitive with the
 precondition `x ~~ y AND NOT (x == y)`, a self-competing fixed point
 `MetaParadox`, and a one-way gate `ax-no-return`.

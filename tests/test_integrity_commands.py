@@ -17,9 +17,10 @@ from hypermath_foundations._baseline import (
     GROUND_DERIVATION_SOURCE_SHA256,
     GROUND_SYNTAX_CHECKS_SOURCE_SHA256,
     GROUND_SYNTAX_SOURCE_SHA256,
-    LAYERED_DERIVATION_CHECKS_SOURCE_SHA256,
     LAYER_CONSUMPTION_CHECKS_SOURCE_SHA256,
+    LAYERED_DERIVATION_CHECKS_SOURCE_SHA256,
     LAYERED_DERIVATION_SOURCE_SHA256,
+    NONDEGENERATE_CYCLE_SOURCE_SHA256,
     OPERATIONAL_CORRESPONDENCE_SOURCE_SHA256,
     PATH_LAYERS_SOURCE_SHA256,
     PATH_TRANSPORT_SOURCE_SHA256,
@@ -32,7 +33,6 @@ from hypermath_foundations._baseline import (
     SEQUENTIAL_SOURCE_SHA256,
     SURFACE_BRIDGE_SOURCE_SHA256,
     TERMINAL_RETENTION_SOURCE_SHA256,
-    NONDEGENERATE_CYCLE_SOURCE_SHA256,
     TRANSPORT_COUNTERMODEL_SOURCE_SHA256,
     UNARY_FORMATION_SOURCE_SHA256,
 )
@@ -48,8 +48,9 @@ ROOT = Path(__file__).resolve().parents[1]
     ({"status": "PASS", "attempted": True}, False, 0),
     ({"status": "PASS", "attempted": True}, True, 2),
 ])
+@pytest.mark.parametrize("native_only", [False, True])
 def test_integrity_command_distinguishes_policy_from_proof(
-    tmp_path, monkeypatch, policy, strict, expected,
+    tmp_path, monkeypatch, policy, strict, expected, native_only,
 ):
     spec = importlib.util.spec_from_file_location(
         "foundation_integrity_command", ROOT / "scripts/check_foundation.py",
@@ -72,12 +73,16 @@ def test_integrity_command_distinguishes_policy_from_proof(
                         lambda received, *a, **k: retained.append(received))
     output = tmp_path / "evidence"
     argv = ["check_foundation", "--output", str(output)]
+    if native_only:
+        argv.append("--native-only")
     if strict:
         argv.append("--require-complete")
     monkeypatch.setattr(sys, "argv", argv)
     assert command.main() == expected
     assert json.loads((output / "audit.json").read_text()) == report
-    assert retained == [report]
+    assert retained == ([] if native_only else [report])
+    if native_only:
+        assert not (output / "vstd").exists()
 
 
 def test_fresh_autocrlf_checkout_preserves_primitive_checker_policy_bytes(tmp_path):

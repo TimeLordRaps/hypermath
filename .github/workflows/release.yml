@@ -36,10 +36,10 @@ jobs:
           test "$VERSION" = "$PACKAGE_VERSION"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '[.check_runs[] | select(.name == "conformance-gate" and .conclusion == "success")] | length')" -ge 1
 
-      - name: Re-run conformance on the tagged checkout
+      - name: Re-run base conformance on the tagged checkout
         run: |
           python -m pip install ".[test,release]"
-          python -m pytest -q
+          python -m pytest -q --ignore=tests/test_vstd.py --ignore=tests/test_layer_graph.py
           python -m compileall -q src scripts
 
       - name: Build exact source, reproducible wheel, and external manifest
@@ -79,6 +79,8 @@ jobs:
           fi
           {
             printf 'Source tag signature status: **%s** (`%s`).\n\n' "$TAG_STATUS" "$TAG_REASON"
+            echo "This base package release does not include Verifier evidence or certify the mathematical claims."
+            echo
             echo "Every uploaded asset is bound to the exact public commit by the external release manifest and a GitHub artifact attestation. The wheel and source distribution published to PyPI are the same tested files attached here. Verify an asset with:"
             echo
             echo '```bash'

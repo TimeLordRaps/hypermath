@@ -267,7 +267,15 @@ Package Index is not this project. From PyPI or a checkout, with Python 3.10 or 
 pip install hypermath-foundations
 ```
 
-Or with verification dependencies from source:
+The base package does not require Verifier Standard. To run the native Lean checks
+from a checkout with its pinned toolchain and sibling Ordinatics source:
+
+```console
+python -u scripts/check_foundation.py --native-only
+```
+
+This writes the native audit report but does not issue a Verifier receipt.
+Receipt generation requires the optional verification dependencies from source:
 
 ```console
 python -m pip install '.[verification]'

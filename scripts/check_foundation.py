@@ -18,6 +18,8 @@ from hypermath_foundations.vstd import write_verification_receipt  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("build/verification"))
+    parser.add_argument("--native-only", action="store_true",
+                        help="check Lean audit integrity without emitting a Verifier receipt")
     parser.add_argument("--timeout", type=int, default=60)
     parser.add_argument("--require-self-derivation", action="store_true")
     parser.add_argument("--require-complete", action="store_true")
@@ -30,9 +32,12 @@ def main() -> int:
     (args.output / "audit.json").write_text(
         json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8"
     )
-    write_verification_receipt(
-        report, args.output / "vstd", foundation_root=root, timeout=args.timeout
-    )
+    if args.native_only:
+        print("Native audit only: no Verifier receipt was generated", flush=True)
+    else:
+        write_verification_receipt(
+            report, args.output / "vstd", foundation_root=root, timeout=args.timeout
+        )
     for name, claim in report["claims"].items():
         print(f"{name}: {claim['status']}", flush=True)
     if report["toolchain"].get("exit_code") == 124 or any(

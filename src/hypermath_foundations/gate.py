@@ -92,7 +92,7 @@ def evaluate_gate(report, claim="self_derivation", *, require_clean=True) -> boo
         observed = re.search(r"Lean\s+\(version\s+([^,\s)]+)", toolchain["observed"])
         if not pinned or not observed or pinned.group(1) != observed.group(1):
             return False
-        if report["runner"] != {"name": "hypermath-foundations", "version": "0.1.0"}:
+        if report["runner"] != {"name": "hypermath-foundations", "version": "0.1.1"}:
             return False
         checks = report["checks"]
         if (checks["proof_admissibility"]["status"] != "PASS"
