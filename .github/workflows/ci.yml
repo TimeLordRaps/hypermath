@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install ".[test]"
-      - run: python -m pytest -q
+      - run: python -m pytest -q --ignore=tests/test_vstd.py
 
   stdlib-smoke:
     runs-on: ubuntu-latest
@@ -131,29 +131,40 @@ jobs:
     name: native audit integrity (build and replay)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hypermath
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
+          path: hypermath
+      - name: Check out the exact Ordinatics dependency
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TimeLordRaps/ordinatics
+          ref: ef2cd7af7c07520d614ee407bc7982110f66295a
+          path: ordinatics
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-      - run: python -m pip install ".[verification]"
+      - run: python -m pip install .
       - run: python -u scripts/setup_lean.py
       - name: Build Lean 4 formalization
         run: lake -v build
-        working-directory: lean4
-      - name: Recompute and bind native audit evidence
+        working-directory: hypermath/lean4
+      - name: Recompute native audit evidence (no Verifier receipt)
         run: >-
-          python -u scripts/check_foundation.py --output build/native-audit-integrity
+          python -u scripts/check_foundation.py --native-only --output build/native-audit-integrity
           --timeout 60
       - name: Retain native audit-integrity evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: native-audit-integrity-evidence
-          path: build/native-audit-integrity/
+          path: hypermath/build/native-audit-integrity/
           if-no-files-found: error
           retention-days: 90
       - name: Check finite layer graph operations and serialized support replay
@@ -165,39 +176,50 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: native-layer-graph-evidence
-          path: build/native-layer-graph/
+          path: hypermath/build/native-layer-graph/
           if-no-files-found: error
           retention-days: 90
 
   self-derivation:
-    name: self-derivation and completeness gate
+    if: github.event_name == 'workflow_dispatch'
+    name: Optional Verifier integration and proof gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    continue-on-error: true
+    defaults:
+      run:
+        working-directory: hypermath
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
+          path: hypermath
+      - name: Check out the exact Ordinatics dependency
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TimeLordRaps/ordinatics
+          ref: ef2cd7af7c07520d614ee407bc7982110f66295a
+          path: ordinatics
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-      - run: python -m pip install ".[verification]"
+      - run: python -m pip install ".[test,verification]"
+      - run: python -m pytest -q tests/test_vstd.py
       - run: python -u scripts/setup_lean.py
       - name: Build Lean 4 formalization
         run: lake -v build
-        working-directory: lean4
+        working-directory: hypermath/lean4
       - name: Recompute, bind evidence, and require self-derivation and completeness
         run: >-
           python -u scripts/check_foundation.py --require-self-derivation
           --require-complete --timeout 60
-        continue-on-error: true
       - name: Retain evidence even when the mathematical gate fails
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: foundation-evidence
-          path: build/verification/
+          path: hypermath/build/verification/
           if-no-files-found: error
           retention-days: 90
 

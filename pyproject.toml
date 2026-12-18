@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hypermath-foundations"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bounded evidence audits for the Hypermath formalization"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,7 +31,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-timeout>=2.3", "build>=1.2", "ruff>=0.9", "twine>=6"]
-test = ["pytest>=8", "pytest-timeout>=2.3", "verifier-standard==2.0.0"]
+test = ["pytest>=8", "pytest-timeout>=2.3"]
 release = ["build>=1.2", "twine>=6"]
 verification = ["verifier-standard==2.0.0"]
 

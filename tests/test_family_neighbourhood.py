@@ -10,7 +10,7 @@ kind-specific edge totals are checked independently.
 Local documents can cite a sibling before that citation reaches the published
 default branch used by the graph. Such a gap is pinned explicitly below. A
 foreign citation is exempt from local resolution only when its paragraph names
-the tree that holds it, or anchors the precursor to a local Git commit.
+the tree that holds it, or anchors the precursor to a verified Git commit object.
 """
 
 from __future__ import annotations
@@ -19,11 +19,43 @@ import hashlib
 import json
 import re
 import subprocess
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 GRAPH = REPO / "docs" / "family" / "family-graph.json"
 REGISTER = REPO / "AGENTS.md"
+PRECURSOR_COMMIT = "819f6856101c91fb3f0f4d25126e2f7329137b53"
+PRECURSOR_OBJECT = REPO / "references" / "precursor" / "hypermath-fork-commit.json"
+
+
+def archived_precursor_date(record: dict) -> str:
+    """Authenticate the retained raw object against the original Git identity."""
+    assert record["schema_version"] == 1
+    assert record["git_object_type"] == "commit"
+    payload = record["payload_utf8"].encode("utf-8")
+    identity = hashlib.sha1(b"commit " + str(len(payload)).encode() + bytes(1) + payload)
+    assert identity.hexdigest() == record["object_id"] == PRECURSOR_COMMIT
+    header = payload.split(bytes([10, 10]), 1)[0]
+    authors = [line for line in header.splitlines() if line.startswith(b"author ")]
+    assert len(authors) == 1
+    stamp, offset = authors[0].rsplit(b" ", 2)[1:]
+    assert re.fullmatch(rb"[+-][0-9]{4}", offset)
+    hours, minutes = int(offset[1:3]), int(offset[3:5])
+    assert minutes < 60
+    sign = -1 if offset.startswith(b"-") else 1
+    tz = timezone(sign * timedelta(hours=hours, minutes=minutes))
+    return datetime.fromtimestamp(int(stamp), tz).date().isoformat()
+
+
+def test_archived_precursor_rejects_mutated_object() -> None:
+    record = json.loads(PRECURSOR_OBJECT.read_text(encoding="utf-8"))
+    assert archived_precursor_date(record) == "2026-04-16"
+    with pytest.raises(AssertionError):
+        archived_precursor_date({**record, "payload_utf8": record["payload_utf8"] + "X"})
+
 
 #: Trees whose documents this repository did not write, plus build and tool
 #: output. A citation inside one of them is not a claim this project makes.
@@ -55,7 +87,7 @@ NOT_A_NODE = re.compile(r"not a node of `docs/family/family-graph\.json`")
 ITEM = re.compile(r"^\s*(?:[-*+]|\d+\.)\s")
 
 #: The precursor is not a repository and has no node. It is anchored instead by
-#: the commit it forked from, which this repository does have.
+#: the commit it forked from, retained as a verified raw object.
 PRECURSOR = re.compile(r"precursor tree\b[^.]*?forked from this repository at"
                        r"\s+`([0-9a-f]{7,40})`(?:\s+on\s+(\d{4}-\d{2}-\d{2}))?")
 
@@ -377,7 +409,7 @@ def test_a_citation_that_does_not_resolve_here_names_the_tree_that_holds_it() ->
 
     What is asked instead is that the paragraph name the tree, and that the
     tree be one the repository has an account of --- or the precursor, whose
-    anchor is a commit this repository can check and does.
+    anchor is a retained commit object this repository independently rehashes.
     """
     attributed = foreign_citations()
     assert attributed, "no document attributes any citation to another tree"
@@ -399,11 +431,17 @@ def test_a_citation_that_does_not_resolve_here_names_the_tree_that_holds_it() ->
         holders.get("P0_shadow_ground.hm"))
 
     anchors = 0
+    archived_date = archived_precursor_date(
+        json.loads(PRECURSOR_OBJECT.read_text(encoding="utf-8"))
+    )
     for path in documents():
         for _, block in paragraphs(path):
             for hit in PRECURSOR.finditer(block):
                 anchors += 1
                 commit, date = hit.group(1), hit.group(2)
+                if commit == PRECURSOR_COMMIT:
+                    assert not date or date == archived_date, (date, archived_date)
+                    continue
                 shown = subprocess.run(
                     ["git", "log", "-1", "--format=%H|%ad", "--date=short",
                      commit], cwd=str(REPO), capture_output=True, text=True)

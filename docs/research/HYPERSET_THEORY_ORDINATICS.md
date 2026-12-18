@@ -3,7 +3,9 @@
 **Author:** Tyler Roost (The TimeLord)  
 **Status:** Foundational Research & Mathematical Formulation  
 **Repository Coordinate:** `TimeLordRaps/hypermath` & `TimeLordRaps/ordinatics`  
-**Layer Ancestry:** Extends `ordinatics/paper/ordinal_arithmetic.md`, `hypermath/docs/research/FRACTAL_COMPLETENESS.md`, `RECORD_MACHINE.md`, `HYPERKERNEL_SELF_DERIVATION.md`  
+The `ordinatics` repository carries `ordinatics/paper/ordinal_arithmetic.md`.
+
+**Layer Ancestry:** Extends that paper, `hypermath/docs/research/FRACTAL_COMPLETENESS.md`, `RECORD_MACHINE.md`, `HYPERKERNEL_SELF_DERIVATION.md`
 
 ---
 

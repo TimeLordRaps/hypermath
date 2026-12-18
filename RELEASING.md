@@ -1,6 +1,11 @@
 # Release procedure
 
 Public releases are built only from a commit already present on the canonical public repository.
+Base release checks do not require Verifier Standard. CI still builds Lean and checks
+the native audit, and no Verifier receipt or certification is implied. The optional
+Verifier integration stays pinned to 2.0.0. Run its integration checks separately
+with the manually dispatched conformance workflow after that dependency is available.
+
 The release manifest is published beside the source ZIP rather than tracked inside the
 source tree. This avoids a self-referential commit field and lets the manifest bind an
 exact, publicly resolvable commit.
@@ -10,14 +15,14 @@ exact, publicly resolvable commit.
 2. From a clean checkout of that commit, run:
 
    ```bash
-   python -m pytest -q
+   python -m pytest -q --ignore=tests/test_vstd.py
    python -m compileall -q src scripts
    ```
 
 3. Build a pre-tag candidate from the full commit SHA, not an arbitrary working directory:
 
    ```bash
-   VERSION=0.1.0
+   VERSION=0.1.1
    python scripts/release_artifacts.py build \
      --ref FULL_PUBLIC_COMMIT_SHA --release "$VERSION" --output-dir dist/candidate
    ```
@@ -49,7 +54,7 @@ exact, publicly resolvable commit.
    signed annotated tag (`git tag -s`). Rebuild using the tag coordinate:
 
    ```bash
-   VERSION=0.1.0
+   VERSION=0.1.1
    git tag -s "v$VERSION" FULL_PUBLIC_COMMIT_SHA
    python scripts/release_artifacts.py build \
      --ref "refs/tags/v$VERSION" --release "$VERSION" --output-dir dist/tagged
@@ -58,14 +63,14 @@ exact, publicly resolvable commit.
 7. Run the verifier independently before upload:
 
    ```bash
-   VERSION=0.1.0
+   VERSION=0.1.1
    python scripts/release_artifacts.py verify \
      "dist/tagged/hypermath-foundations-$VERSION.manifest.json"
    ```
 
 8. Push the tag only after all preceding checks pass. The tag-triggered release workflow
    rechecks protected-main ancestry, package version, the successful `conformance-gate`,
-   the full test suite, deterministic build, installed wheel, and artifact manifest.
+   the base test suite, deterministic build, installed wheel, and artifact manifest.
    It then attests and publishes exactly the tested source ZIP, wheel, source distribution,
    and external release manifest to the GitHub release. A second job accesses only the
    wheel and source distribution, requires approval in the protected `pypi` environment,

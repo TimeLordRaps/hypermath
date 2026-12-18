@@ -184,7 +184,7 @@ def run_audit(root, timeout=60, *, inventory_only=False, lake=None) -> dict:
     requested = toolchain_path.read_text(encoding="utf-8-sig").strip() if toolchain_path.exists() else None
     report = {
         "format": FORMAT,
-        "runner": {"name": "hypermath-foundations", "version": "0.1.0"},
+        "runner": {"name": "hypermath-foundations", "version": "0.1.1"},
         "subject": before_subject,
         "toolchain": {"requested": redact(requested) if requested else None,
                       "observed": None, "python": platform.python_version(), "exit_code": None},

@@ -29,9 +29,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from test_family_neighbourhood import foreign_citations
-
 from test_discharge_pointers import UNREAD_TREES
+from test_family_neighbourhood import foreign_citations
 
 REPO = Path(__file__).resolve().parents[1]
 
